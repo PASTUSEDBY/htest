@@ -309,7 +309,7 @@ function nestedRelations(depth) {
   }
   return inner;
 }
-var CHAIN_QUERY = "query($id:Int){Media(id:$id){episodes status startDate{year} nextAiringEpisode{episode} relations{edges{relationType node{" + nestedRelations(2) + "}}}}}";
+var CHAIN_QUERY = "query($id:Int){Media(id:$id){episodes format status startDate{year} nextAiringEpisode{episode} relations{edges{relationType node{" + nestedRelations(2) + "}}}}}";
 var STEP_QUERY = "query($id:Int){Media(id:$id){episodes format status nextAiringEpisode{episode} relations{edges{relationType node{" + RELATION_NODE + "}}}}}";
 async function anilistQuery(query, id) {
   const body = JSON.stringify({ query, variables: { id } });
@@ -361,6 +361,7 @@ async function fetchPrequelChain(anilistId) {
   if (root === void 0) return walkFrom(Number(anilistId), [], null, /* @__PURE__ */ new Set());
   if (!root) return { counts: [], nextAiring: null, ok: true };
   const startYear = root.startDate && Number.isInteger(root.startDate.year) ? root.startDate.year : null;
+  const format = typeof root.format === "string" ? root.format : null;
   const nextAiring = airingOf(root);
   const counts = [];
   const seen = /* @__PURE__ */ new Set([Number(anilistId)]);
@@ -375,9 +376,10 @@ async function fetchPrequelChain(anilistId) {
     if (prequel.relations === void 0) break;
     node = prequel;
   }
-  if (!counts.length) return { counts, nextAiring, ok: true, startYear };
+  if (!counts.length) return { counts, nextAiring, ok: true, startYear, format };
   const rest = await walkFrom(lastId, counts, nextAiring, seen);
   rest.startYear = startYear;
+  rest.format = format;
   return rest;
 }
 async function walkFrom(startId, counts, nextAiring, seen) {
@@ -458,7 +460,7 @@ async function withShowFacts(query) {
   try {
     if (!query || !query.anilistId) return query;
     const chain = await getChain(query.anilistId);
-    if (chain && chain.ok && Number.isInteger(chain.startYear)) return { ...query, startYear: chain.startYear };
+    if (chain && chain.ok && Number.isInteger(chain.startYear)) return { ...query, startYear: chain.startYear, format: chain.format || null };
   } catch {
   }
   return query;
@@ -472,6 +474,7 @@ function searchContext(query, mode) {
     showTokens: buildTitleTokens(titles),
     notAired: !!query.notAired,
     episodeCount: Number(query.episodeCount) || 0,
+    anthology: query.format === "MOVIE" && Number(query.episodeCount) > 1,
     chainSeason: query.chainSeason || null,
     showSeason: detectShowSeason(titles),
     seasonMarks: seasonMarkerTokens(titles),
@@ -610,7 +613,7 @@ async function withEpisodeCandidates(query) {
     let out = query;
     if (notAired) out = { ...out, notAired: true };
     if (chainSeason) out = { ...out, chainSeason };
-    if (chain && chain.ok && Number.isInteger(chain.startYear)) out = { ...out, startYear: chain.startYear };
+    if (chain && chain.ok && Number.isInteger(chain.startYear)) out = { ...out, startYear: chain.startYear, format: chain.format || null };
     if (!episodeCandidates || episodeCandidates.size <= 1) return out;
     return { ...out, episodeCandidates };
   } catch {
@@ -718,7 +721,7 @@ function classifyResult(title, opts) {
   const showTokens = opts.showTokens;
   const minHits = opts.minHits != null ? opts.minHits : showTokens && showTokens.size >= 3 ? 2 : 1;
   if (!resultMatchesShow(title, showTokens, minHits)) return null;
-  if (showTokens && showTokens.size === 1 && nameIntroducesForeignWord(title, showTokens)) return null;
+  if (showTokens && showTokens.size === 1 && !opts.anthology && nameIntroducesForeignWord(title, showTokens)) return null;
   const marks = opts.seasonMarks;
   if (marks && marks.size && !resultMatchesShow(title, marks, 1) && nameIntroducesForeignWord(title, showTokens)) {
     return null;
@@ -958,7 +961,8 @@ async function runSearch(query, mode) {
 }
 var subsplease_default = new class SubsPlease {
   async single(query) {
-    if (query.episodeCount === 1) return runSearch(await withShowFacts(query), "movie");
+    const facts = await withShowFacts(query);
+    if (facts.episodeCount === 1 || facts.format === "MOVIE") return runSearch(facts, "movie");
     return runSearch(await withEpisodeCandidates(query), "single");
   }
   async batch(query) {

@@ -160,7 +160,8 @@ async function search (query, mode) {
 
 export default new class AnimeTosho {
   async single (query) {
-    if (query.episodeCount === 1) return search(await withShowFacts(query), 'movie')
+    const facts = await withShowFacts(query)
+    if (facts.episodeCount === 1 || facts.format === 'MOVIE') return search(facts, 'movie')
     return search(await withEpisodeCandidates(query), 'single')
   }
   async batch (query) { return search(query, 'batch') }

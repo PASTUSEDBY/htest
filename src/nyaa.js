@@ -8,12 +8,13 @@ const SOURCE_DEFAULT = 'medium'
 
 const NYAA_BASE = 'https://nyaa.si'
 const ANIME_CATEGORY = '1_2'
+const MOVIE_CATEGORY = '1_0'
 
 const RETRY_DELAYS = [1200, 3000, 6000]
 
-async function rssSearch (query) {
+async function rssSearch (query, category) {
   const url = NYAA_BASE + '/?page=rss&q=' + encodeURIComponent(query) +
-    '&c=' + ANIME_CATEGORY + '&s=id&o=desc'
+    '&c=' + category + '&s=id&o=desc'
   let res
   try {
     res = await httpGet(url)
@@ -37,10 +38,10 @@ async function rssSearch (query) {
   return pickItems(text)
 }
 
-async function rssSearchWithRetry (query) {
+async function rssSearchWithRetry (query, category) {
   for (let attempt = 0; ; attempt++) {
     try {
-      return await rssSearch(query)
+      return await rssSearch(query, category)
     } catch (err) {
       if (!err.rateLimited || attempt >= RETRY_DELAYS.length) {
         if (err.rateLimited) {
@@ -97,7 +98,7 @@ async function runSearch (query, opts) {
   const queries = buildQueries(query.titles, { limit: 2, episode: opts.episode, anilistId: query.anilistId, episodeCandidates: query.episodeCandidates, subtitle: !!opts.movie, dubs: !!opts.movie || (opts.episodeCount > 0 && opts.episodeCount <= 4) })
   const shaped = await collectFeed(
     queries,
-    rssSearchWithRetry,
+    q => rssSearchWithRetry(q, opts.movie ? MOVIE_CATEGORY : ANIME_CATEGORY),
     raw => itemToResult(raw, { exclusions: ctx.exclusions, batch: opts.batch }),
     ctx,
     SOURCE_DEFAULT
@@ -111,7 +112,8 @@ export default new class Nyaa {
     // group filenames for these almost never carry an episode marker like "- 01"
     // or "S01E01", so applying titleHasEpisode() would filter out every real
     // release. Treat single() on a 1-episode entry as movie mode.
-    if (query.episodeCount === 1) return runSearch(await withShowFacts(query), { movie: true })
+    const facts = await withShowFacts(query)
+    if (facts.episodeCount === 1 || facts.format === 'MOVIE') return runSearch(facts, { movie: true })
     return runSearch(await withEpisodeCandidates(query), { episode: query.episode, episodeCount: query.episodeCount })
   }
 

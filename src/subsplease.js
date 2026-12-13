@@ -219,7 +219,8 @@ async function runSearch (query, mode) {
 
 export default new class SubsPlease {
   async single (query) {
-    if (query.episodeCount === 1) return runSearch(await withShowFacts(query), 'movie')
+    const facts = await withShowFacts(query)
+    if (facts.episodeCount === 1 || facts.format === 'MOVIE') return runSearch(facts, 'movie')
     return runSearch(await withEpisodeCandidates(query), 'single')
   }
   async batch (query) { return runSearch(query, 'batch') }

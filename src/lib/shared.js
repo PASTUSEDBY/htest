@@ -485,7 +485,7 @@ function nestedRelations (depth) {
   return inner
 }
 
-const CHAIN_QUERY = 'query($id:Int){Media(id:$id){episodes status startDate{year} nextAiringEpisode{episode} relations{edges{relationType node{' + nestedRelations(2) + '}}}}}'
+const CHAIN_QUERY = 'query($id:Int){Media(id:$id){episodes format status startDate{year} nextAiringEpisode{episode} relations{edges{relationType node{' + nestedRelations(2) + '}}}}}'
 const STEP_QUERY = 'query($id:Int){Media(id:$id){episodes format status nextAiringEpisode{episode} relations{edges{relationType node{' + RELATION_NODE + '}}}}}'
 
 // undefined means the lookup failed and must not be cached. null means AniList
@@ -559,6 +559,7 @@ async function fetchPrequelChain (anilistId) {
   if (root === undefined) return walkFrom(Number(anilistId), [], null, new Set())
   if (!root) return { counts: [], nextAiring: null, ok: true }
   const startYear = root.startDate && Number.isInteger(root.startDate.year) ? root.startDate.year : null
+  const format = typeof root.format === 'string' ? root.format : null
 
   const nextAiring = airingOf(root)
   const counts = []
@@ -574,9 +575,10 @@ async function fetchPrequelChain (anilistId) {
     if (prequel.relations === undefined) break
     node = prequel
   }
-  if (!counts.length) return { counts, nextAiring, ok: true, startYear }
+  if (!counts.length) return { counts, nextAiring, ok: true, startYear, format }
   const rest = await walkFrom(lastId, counts, nextAiring, seen)
   rest.startYear = startYear
+  rest.format = format
   return rest
 }
 
@@ -682,7 +684,7 @@ export async function withShowFacts (query) {
   try {
     if (!query || !query.anilistId) return query
     const chain = await getChain(query.anilistId)
-    if (chain && chain.ok && Number.isInteger(chain.startYear)) return { ...query, startYear: chain.startYear }
+    if (chain && chain.ok && Number.isInteger(chain.startYear)) return { ...query, startYear: chain.startYear, format: chain.format || null }
   } catch {}
   return query
 }
@@ -700,6 +702,7 @@ export function searchContext (query, mode) {
     showTokens: buildTitleTokens(titles),
     notAired: !!query.notAired,
     episodeCount: Number(query.episodeCount) || 0,
+    anthology: query.format === 'MOVIE' && Number(query.episodeCount) > 1,
     chainSeason: query.chainSeason || null,
     showSeason: detectShowSeason(titles),
     seasonMarks: seasonMarkerTokens(titles),
@@ -956,7 +959,7 @@ export async function withEpisodeCandidates (query) {
     let out = query
     if (notAired) out = { ...out, notAired: true }
     if (chainSeason) out = { ...out, chainSeason }
-    if (chain && chain.ok && Number.isInteger(chain.startYear)) out = { ...out, startYear: chain.startYear }
+    if (chain && chain.ok && Number.isInteger(chain.startYear)) out = { ...out, startYear: chain.startYear, format: chain.format || null }
     if (!episodeCandidates || episodeCandidates.size <= 1) return out
     return { ...out, episodeCandidates }
   } catch {
@@ -1088,7 +1091,7 @@ export function classifyResult (title, opts) {
   const showTokens = opts.showTokens
   const minHits = opts.minHits != null ? opts.minHits : (showTokens && showTokens.size >= 3 ? 2 : 1)
   if (!resultMatchesShow(title, showTokens, minHits)) return null
-  if (showTokens && showTokens.size === 1 && nameIntroducesForeignWord(title, showTokens)) return null
+  if (showTokens && showTokens.size === 1 && !opts.anthology && nameIntroducesForeignWord(title, showTokens)) return null
   const marks = opts.seasonMarks
   if (marks && marks.size && !resultMatchesShow(title, marks, 1) && nameIntroducesForeignWord(title, showTokens)) {
     return null

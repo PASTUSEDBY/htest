@@ -4,6 +4,18 @@ All notable changes to this repo are tracked here. Format based on [Keep a Chang
 
 Per-source versions live in `hayase/index.json` and `shiru/index.json`. Repo-level tags wrap shipping batches.
 
+## [1.6.29] - 2026-12-12 (stable)
+
+Per-source bumps: `nyaa 1.0.41`, `animetosho 1.0.31`, `subsplease 1.0.29`, `yameii 1.0.37`, `toonshub 1.0.34`. Others unchanged.
+
+### Fixed
+
+- **Anthology movies with several segments showed "No results found".** GROTESQQQUE is listed on AniList as a movie with 3 episodes, so the picker asked for episode 1 and every release, which is named after the whole film or a segment, was rejected. Entries that AniList marks as a movie are now searched in movie mode whatever their episode count, and segment names after the title are accepted.
+
+- **ToonsHub releases filed as raw on nyaa were never searched.** The ToonsHub source now searches all anime categories, since the group prefix already keeps it precise.
+
+- **Movie searches on Nyaa now cover every anime category.** Releases filed as non-English or raw, such as the Chinese subtitle groups, were hidden before.
+
 ## [1.6.28] - 2026-11-20 (stable)
 
 Per-source bumps: `nyaa 1.0.40`. Others unchanged.

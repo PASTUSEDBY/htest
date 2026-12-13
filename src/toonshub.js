@@ -8,7 +8,7 @@ const SOURCE_DEFAULT = 'high'
 
 const NYAA_BASE = 'https://nyaa.si'
 const TITLE_PREFIX = '[ToonsHub]'
-const ANIME_CATEGORY = '1_2'
+const ANIME_CATEGORY = '1_0'
 
 const RETRY_DELAYS = [1200, 3000, 6000]
 
@@ -111,7 +111,8 @@ async function runSearch (query, opts) {
 
 export default new class ToonsHub {
   async single (query) {
-    if (query.episodeCount === 1) return runSearch(await withShowFacts(query), { movie: true })
+    const facts = await withShowFacts(query)
+    if (facts.episodeCount === 1 || facts.format === 'MOVIE') return runSearch(facts, { movie: true })
     return runSearch(await withEpisodeCandidates(query), { episode: query.episode })
   }
 

@@ -111,7 +111,8 @@ async function runSearch (query, opts) {
 
 export default new class Yameii {
   async single (query) {
-    if (query.episodeCount === 1) return runSearch(await withShowFacts(query), { movie: true })
+    const facts = await withShowFacts(query)
+    if (facts.episodeCount === 1 || facts.format === 'MOVIE') return runSearch(facts, { movie: true })
     return runSearch(await withEpisodeCandidates(query), { episode: query.episode })
   }
 
