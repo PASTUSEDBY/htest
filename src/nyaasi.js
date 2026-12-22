@@ -27,7 +27,7 @@
 // ─── Debug ────────────────────────────────────────────────────────────────────
 // Set to true to enable detailed logging in Hayase's DevTools console (Ctrl+Shift+I)
 // Set back to false before publishing
-const DEBUG_MODE = false
+const DEBUG_MODE = true
 
 const log = {
 	_fmt (level, msg, data) {
