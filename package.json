@@ -1,0 +1,18 @@
+{
+  "name": "hayase-extension",
+  "version": "2.1.0",
+  "description": "Hayase extensions by Tanzim2000",
+  "private": true,
+  "type": "module",
+  "main": "index.json",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "vitest": "^3.0.0"
+  }
+}

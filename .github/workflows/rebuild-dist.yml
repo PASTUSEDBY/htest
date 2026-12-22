@@ -1,0 +1,67 @@
+# rebuild-dist.yml — GitHub Actions workflow for hayase-extension
+#
+# Triggers automatically when you push changes to src/, scripts/build.mjs,
+# package.json, or this workflow file itself.
+#
+# You can also run it by hand: GitHub repo -> Actions tab ->
+# "Running Compilation of the extensions in /src" -> "Run workflow".
+#
+# What it does:
+#   1. Spins up a Linux machine in the cloud
+#   2. Installs Node.js and esbuild
+#   3. Runs the build script (node scripts/build.mjs)
+#   4. If dist/ changed, commits and pushes the new bundles back to your repo
+#
+# You never need to touch dist/ manually — this bot handles it.
+
+name: Running Compilation of the extensions in /src
+
+on:
+  # Manual run: adds a "Run workflow" button on the Actions tab
+  workflow_dispatch:
+
+  push:
+    branches: [main]
+    paths:
+      # Only trigger when these files change — no point rebuilding for README edits
+      - 'src/**'
+      - 'package.json'
+      - 'scripts/build.mjs'
+      - '.github/workflows/rebuild-dist.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    # Give the bot permission to commit back to your repo
+    permissions:
+      contents: write
+
+    steps:
+      # Step 1 — Check out your repo so the bot can read your files
+      - uses: actions/checkout@v5
+
+      # Step 2 — Install Node.js 24
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      # Step 3 — Install dependencies (reads package.json devDependencies)
+      - run: npm install
+
+      # Step 4 — Run the build script → generates dist/*.js
+      - run: npm run build
+
+      # Step 5 — If dist/ changed, commit and push the new bundles
+      # If nothing changed (e.g. you only edited README), skip the commit
+      - name: Commit built bundles if changed
+        run: |
+          if git diff --quiet -- dist/ && ! git ls-files --others --exclude-standard dist/ | grep -q .; then
+            echo "dist/ unchanged, nothing to commit"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/
+          git commit -m "⠀"
+          git push

@@ -1,0 +1,71 @@
+# check-sources.yml — GitHub Actions workflow for hayase-extension
+#
+# Checks whether every extension's source is still responding, by
+# calling each extension's own test() function — the same one Hayase
+# itself uses to health-check an extension. See check-sources.mjs for
+# the actual logic; this file just runs it on a schedule.
+#
+# Runs weekly on its own, or anytime you trigger it manually from
+# GitHub's Actions tab. Sends one full pass/fail report to ntfy either way.
+#
+# SETUP REQUIRED — before this will work:
+#   1. Go to your repo → Settings → Secrets and variables → Actions
+#   2. Click "New repository secret"
+#   3. Name:  NTFY_TOPIC
+#   4. Value: your ntfy.sh topic name (just the topic, not the full URL)
+# This keeps your topic name out of the public repo — see check-sources.mjs
+# for why that matters.
+
+name: Verify extension sources
+
+on:
+  # Runs every Monday at 06:00 UTC (midnight Saskatchewan time),
+  # regardless of whether anything changed that week.
+  schedule:
+    - cron: '0 6 * * 1'
+
+  # Lets you manually trigger the check anytime from GitHub's Actions tab.
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    # Give the bot permission to commit the updated README dashboard back to your repo
+    permissions:
+      contents: write
+
+    steps:
+      # Step 1 — Check out your repo so the script can read src/
+      - uses: actions/checkout@v5
+
+      # Step 2 — Install Node.js 24 (has fetch() built in — no extra installs needed)
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      # Step 3 — Run every extension's test() function, report to ntfy,
+      # and repaint the README dashboard: the Status column of the
+      # Torrent Sources table and the "Last checked" date under it
+      - name: Check all sources
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: node scripts/check-sources.mjs
+
+      # Step 4 — Commit the updated README dashboard
+      # if: always() is required here — Step 3 exits with a failure code
+      # when every source is down, which would normally skip every step
+      # after it. We still want the dashboard committed either way, so the
+      # README shows the outage instead of last week's green badges.
+      - name: Commit README if changed
+        if: always()
+        run: |
+          if git diff --quiet -- README.md; then
+            echo "README.md unchanged, nothing to commit"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "⠀"
+          git push
