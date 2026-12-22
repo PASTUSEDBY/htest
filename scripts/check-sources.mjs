@@ -18,33 +18,35 @@
 //   2. The LAST_CHECKED date in the centered "Last checked" line right
 //      under that table.
 
-import { execFile } from 'node:child_process'
-import { readdir, readFile, writeFile } from 'node:fs/promises'
-import { promisify } from 'node:util'
+import { execFile } from "node:child_process";
+import { readdir, readFile, writeFile } from "node:fs/promises";
+import { promisify } from "node:util";
 
-const execFileAsync = promisify(execFile)
+const execFileAsync = promisify(execFile);
 
 // The ntfy topic comes from a GitHub Actions secret, NOT hardcoded here.
 // This repo is public — anyone can read a committed file. If the topic
 // name were written directly in this script, anyone could subscribe to
 // your ntfy topic (read your alerts) or even publish fake ones to it.
-const NTFY_TOPIC = process.env.NTFY_TOPIC
+const NTFY_TOPIC = process.env.NTFY_TOPIC;
 
 if (!NTFY_TOPIC) {
-	console.error('NTFY_TOPIC environment variable is not set. Add it as a repo secret — see the workflow file for instructions.')
-	process.exit(1)
+    console.error(
+        "NTFY_TOPIC environment variable is not set. Add it as a repo secret — see the workflow file for instructions.",
+    );
+    process.exit(1);
 }
 
 // Folder containing all extension source files.
 // This script now lives in scripts/, so src/ is one level up.
-const SRC_DIR = new URL('../src/', import.meta.url)
+const SRC_DIR = new URL("../src/", import.meta.url);
 
 // Status badge colors. Change them here and the next run repaints the table.
 const COLORS = {
-	online: '22C55E',   // green — source responded
-	issue: 'F59E0B',    // amber — responds, but listed in KNOWN_ISSUES below
-	offline: 'FD0000',  // Hayase red — source did not respond
-}
+    online: "22C55E", // green — source responded
+    issue: "F59E0B", // amber — responds, but listed in KNOWN_ISSUES below
+    offline: "FD0000", // Hayase red — source did not respond
+};
 
 /**
  * Read index.json and group its entries by the src/ file that backs them.
@@ -55,19 +57,19 @@ const COLORS = {
  *
  * @returns {Promise<Map<string, object[]>>} e.g. "nyaasi" -> [entry, entry, entry]
  */
-async function loadManifestByFile () {
-	const indexPath = new URL('../index.json', import.meta.url)
-	const manifest = JSON.parse(await readFile(indexPath, 'utf8'))
+async function loadManifestByFile() {
+    const indexPath = new URL("../index.json", import.meta.url);
+    const manifest = JSON.parse(await readFile(indexPath, "utf8"));
 
-	const byFile = new Map()
-	for (const entry of manifest) {
-		const match = entry.code?.match(/\/([^/]+)\.js$/)
-		if (!match) continue
-		const fileKey = match[1]
-		if (!byFile.has(fileKey)) byFile.set(fileKey, [])
-		byFile.get(fileKey).push(entry)
-	}
-	return byFile
+    const byFile = new Map();
+    for (const entry of manifest) {
+        const match = entry.code?.match(/\/([^/]+)\.js$/);
+        if (!match) continue;
+        const fileKey = match[1];
+        if (!byFile.has(fileKey)) byFile.set(fileKey, []);
+        byFile.get(fileKey).push(entry);
+    }
+    return byFile;
 }
 
 /**
@@ -82,12 +84,12 @@ async function loadManifestByFile () {
  * @param {object} [entry]
  * @returns {object}
  */
-function optionDefaults (entry) {
-	const options = entry?.options
-	if (!options) return {}
-	return Object.fromEntries(
-		Object.entries(options).map(([key, spec]) => [key, spec?.default ?? ''])
-	)
+function optionDefaults(entry) {
+    const options = entry?.options;
+    if (!options) return {};
+    return Object.fromEntries(
+        Object.entries(options).map(([key, spec]) => [key, spec?.default ?? ""]),
+    );
 }
 
 /**
@@ -108,40 +110,43 @@ function optionDefaults (entry) {
  * @param {{ headers?: Record<string, string>, signal?: AbortSignal }} [init]
  * @returns {Promise<{ ok: boolean, status: number, text: () => Promise<string>, json: () => Promise<any> }>}
  */
-async function curlFetch (url, init = {}) {
-	// "-w" makes curl print the HTTP status after the body, on its own line.
-	const args = ['-sS', '-L', '--max-time', '20', '-w', '\n%{http_code}']
-	for (const [key, value] of Object.entries(init.headers ?? {})) {
-		args.push('-H', `${key}: ${value}`)
-	}
-	args.push(String(url))
+async function curlFetch(url, init = {}) {
+    // "-w" makes curl print the HTTP status after the body, on its own line.
+    const args = ["-sS", "-L", "--max-time", "20", "-w", "\n%{http_code}"];
+    for (const [key, value] of Object.entries(init.headers ?? {})) {
+        args.push("-H", `${key}: ${value}`);
+    }
+    args.push(String(url));
 
-	// If the extension aborts (its own timeout), execFile throws an
-	// AbortError — the same error name real fetch() throws, which the
-	// extensions already know how to handle.
-	let stdout
-	try {
-		({ stdout } = await execFileAsync('curl', args, {
-			maxBuffer: 64 * 1024 * 1024,
-			signal: init.signal,
-		}))
-	} catch (err) {
-		if (err.name === 'AbortError') throw err
-		// Keep only curl's own one-line reason, e.g.
-		// "curl: (6) Could not resolve host: example.invalid"
-		const reason = String(err.stderr || err.message).trim().split('\n').pop()
-		throw new TypeError(`fetch failed (${reason})`)
-	}
+    // If the extension aborts (its own timeout), execFile throws an
+    // AbortError — the same error name real fetch() throws, which the
+    // extensions already know how to handle.
+    let stdout;
+    try {
+        ({ stdout } = await execFileAsync("curl", args, {
+            maxBuffer: 64 * 1024 * 1024,
+            signal: init.signal,
+        }));
+    } catch (err) {
+        if (err.name === "AbortError") throw err;
+        // Keep only curl's own one-line reason, e.g.
+        // "curl: (6) Could not resolve host: example.invalid"
+        const reason = String(err.stderr || err.message)
+            .trim()
+            .split("\n")
+            .pop();
+        throw new TypeError(`fetch failed (${reason})`);
+    }
 
-	const split = stdout.lastIndexOf('\n')
-	const status = Number(stdout.slice(split + 1))
-	const body = stdout.slice(0, split)
-	return {
-		ok: status >= 200 && status < 300,
-		status,
-		text: async () => body,
-		json: async () => JSON.parse(body),
-	}
+    const split = stdout.lastIndexOf("\n");
+    const status = Number(stdout.slice(split + 1));
+    const body = stdout.slice(0, split);
+    return {
+        ok: status >= 200 && status < 300,
+        status,
+        text: async () => body,
+        json: async () => JSON.parse(body),
+    };
 }
 
 /**
@@ -149,14 +154,16 @@ async function curlFetch (url, init = {}) {
  * otherwise Node's own fetch().
  * @returns {Promise<typeof fetch>}
  */
-async function pickFetch () {
-	try {
-		await execFileAsync('curl', ['--version'])
-		return curlFetch
-	} catch {
-		console.warn('curl not found — using Node fetch() instead (some sites may time out from GitHub\'s servers)')
-		return fetch
-	}
+async function pickFetch() {
+    try {
+        await execFileAsync("curl", ["--version"]);
+        return curlFetch;
+    } catch {
+        console.warn(
+            "curl not found — using Node fetch() instead (some sites may time out from GitHub's servers)",
+        );
+        return fetch;
+    }
 }
 
 /**
@@ -174,18 +181,18 @@ async function pickFetch () {
  * @param {typeof fetch} baseFetch — the fetch to call after recording the host
  * @returns {{ fetch: typeof fetch, hosts: Set<string> }}
  */
-function trackedFetch (baseFetch) {
-	const hosts = new Set()
-	const wrapped = (input, init) => {
-		try {
-			const raw = typeof input === 'string' ? input : (input?.url ?? String(input))
-			hosts.add(new URL(raw).host)
-		} catch {
-			// Not a parseable URL — the real fetch below will complain about it.
-		}
-		return baseFetch(input, init)
-	}
-	return { fetch: wrapped, hosts }
+function trackedFetch(baseFetch) {
+    const hosts = new Set();
+    const wrapped = (input, init) => {
+        try {
+            const raw = typeof input === "string" ? input : (input?.url ?? String(input));
+            hosts.add(new URL(raw).host);
+        } catch {
+            // Not a parseable URL — the real fetch below will complain about it.
+        }
+        return baseFetch(input, init);
+    };
+    return { fetch: wrapped, hosts };
 }
 
 /**
@@ -195,21 +202,21 @@ function trackedFetch (baseFetch) {
  * @param {object[]} entries — manifest entries backed by this file
  * @returns {string|null} a problem description, or null when everything matches
  */
-function manifestMismatch (fetchedHosts, entries) {
-	for (const entry of entries) {
-		if (!entry.url) continue
-		let declared
-		try {
-			declared = new URL(atob(entry.url)).host
-		} catch {
-			return `manifest "url" of ${entry.name} is not valid base64 / a valid URL`
-		}
-		const stray = [...fetchedHosts].filter(h => h !== declared)
-		if (stray.length > 0) {
-			return `manifest url of ${entry.name} says ${declared}, but test() fetched ${stray.join(', ')} — Hayase will block that as cross-origin ("Failed to fetch")`
-		}
-	}
-	return null
+function manifestMismatch(fetchedHosts, entries) {
+    for (const entry of entries) {
+        if (!entry.url) continue;
+        let declared;
+        try {
+            declared = new URL(atob(entry.url)).host;
+        } catch {
+            return `manifest "url" of ${entry.name} is not valid base64 / a valid URL`;
+        }
+        const stray = [...fetchedHosts].filter(h => h !== declared);
+        if (stray.length > 0) {
+            return `manifest url of ${entry.name} says ${declared}, but test() fetched ${stray.join(", ")} — Hayase will block that as cross-origin ("Failed to fetch")`;
+        }
+    }
+    return null;
 }
 
 /**
@@ -218,48 +225,72 @@ function manifestMismatch (fetchedHosts, entries) {
  * @param {object[]} [entries] — manifest entries backed by this file
  * @returns {Promise<{ name: string, displayName: string, alive: boolean, message: string, ms: number|null }>}
  */
-async function checkExtension (filename, entries = []) {
-	const name = filename.replace(/\.js$/, '')
-	// Prefer the manifest's human-readable name ("Sukebei") over the raw
-	// filename ("sukebei") wherever this gets shown to a person.
-	const displayName = entries[0]?.name || name
-	const options = optionDefaults(entries[0])
-	const fileUrl = new URL(filename, SRC_DIR)
+async function checkExtension(filename, entries = []) {
+    const name = filename.replace(/\.js$/, "");
+    // Prefer the manifest's human-readable name ("Sukebei") over the raw
+    // filename ("sukebei") wherever this gets shown to a person.
+    const displayName = entries[0]?.name || name;
+    const options = optionDefaults(entries[0]);
+    const fileUrl = new URL(filename, SRC_DIR);
 
-	// Step 1 — try to load the file as a module
-	let extension
-	try {
-		extension = (await import(fileUrl.href)).default
-	} catch (err) {
-		return { name, displayName, alive: false, message: `Failed to load file: ${err.message}`, ms: null }
-	}
+    // Step 1 — try to load the file as a module
+    let extension;
+    try {
+        extension = (await import(fileUrl.href)).default;
+    } catch (err) {
+        return {
+            name,
+            displayName,
+            alive: false,
+            message: `Failed to load file: ${err.message}`,
+            ms: null,
+        };
+    }
 
-	// Step 2 — make sure it actually has a test() function to call
-	if (typeof extension?.test !== 'function') {
-		return { name, displayName, alive: false, message: 'No test() function exported — cannot verify', ms: null }
-	}
+    // Step 2 — make sure it actually has a test() function to call
+    if (typeof extension?.test !== "function") {
+        return {
+            name,
+            displayName,
+            alive: false,
+            message: "No test() function exported — cannot verify",
+            ms: null,
+        };
+    }
 
-	// Step 3 — call test(), timing how long it takes. Each extension's
-	// test() either resolves (alive) or throws a descriptive Error (dead)
-	// — that's the existing convention already used by every file in src/.
-	const tracker = trackedFetch(checkFetch)
-	const start = Date.now()
-	let result
-	try {
-		await extension.test({ fetch: tracker.fetch }, options)
-		result = { name, displayName, alive: true, message: 'OK', ms: Date.now() - start }
-	} catch (err) {
-		result = { name, displayName, alive: false, message: err.message || 'Unknown error', ms: Date.now() - start }
-	}
+    // Step 3 — call test(), timing how long it takes. Each extension's
+    // test() either resolves (alive) or throws a descriptive Error (dead)
+    // — that's the existing convention already used by every file in src/.
+    const tracker = trackedFetch(checkFetch);
+    const start = Date.now();
+    let result;
+    try {
+        await extension.test({ fetch: tracker.fetch }, options);
+        result = {
+            name,
+            displayName,
+            alive: true,
+            message: "OK",
+            ms: Date.now() - start,
+        };
+    } catch (err) {
+        result = {
+            name,
+            displayName,
+            alive: false,
+            message: err.message || "Unknown error",
+            ms: Date.now() - start,
+        };
+    }
 
-	// Step 3b — the site answered, but would Hayase actually let the
-	// extension talk to it? See trackedFetch() for why Node can't tell.
-	if (result.alive) {
-		const mismatch = manifestMismatch(tracker.hosts, entries)
-		if (mismatch) result = { ...result, alive: false, message: mismatch }
-	}
+    // Step 3b — the site answered, but would Hayase actually let the
+    // extension talk to it? See trackedFetch() for why Node can't tell.
+    if (result.alive) {
+        const mismatch = manifestMismatch(tracker.hosts, entries);
+        if (mismatch) result = { ...result, alive: false, message: mismatch };
+    }
 
-	return result
+    return result;
 }
 
 /**
@@ -283,26 +314,43 @@ async function checkExtension (filename, entries = []) {
  * @param {string} body — the text to put between the markers
  * @returns {string}
  */
-function replaceBlock (readme, markerName, body) {
-	const pattern = new RegExp(`<!-- ${markerName} -->[\\s\\S]*?<!-- \\/${markerName} -->`)
-	if (!pattern.test(readme)) {
-		console.warn(`  (README has no <!-- ${markerName} --> block — skipping that section)`)
-		return readme
-	}
-	// A function as the replacement, not a string: a "$&" or "$1" in the
-	// text would otherwise be read as a regex back-reference and garble it.
-	return readme.replace(pattern, () => `<!-- ${markerName} -->${body}<!-- /${markerName} -->`)
+function replaceBlock(readme, markerName, body) {
+    const pattern = new RegExp(
+        `<!-- ${markerName} -->[\\s\\S]*?<!-- \\/${markerName} -->`,
+    );
+    if (!pattern.test(readme)) {
+        console.warn(
+            `  (README has no <!-- ${markerName} --> block — skipping that section)`,
+        );
+        return readme;
+    }
+    // A function as the replacement, not a string: a "$&" or "$1" in the
+    // text would otherwise be read as a regex back-reference and garble it.
+    return readme.replace(
+        pattern,
+        () => `<!-- ${markerName} -->${body}<!-- /${markerName} -->`,
+    );
 }
 
 /**
  * Build the "last checked" date, e.g. "October 17, 2026 at 06:00 UTC".
  * @returns {string}
  */
-function buildLastChecked () {
-	const now = new Date()
-	const datePart = now.toLocaleString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
-	const timePart = now.toLocaleString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' })
-	return `${datePart} at ${timePart} UTC`
+function buildLastChecked() {
+    const now = new Date();
+    const datePart = now.toLocaleString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC",
+    });
+    const timePart = now.toLocaleString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+        timeZone: "UTC",
+    });
+    return `${datePart} at ${timePart} UTC`;
 }
 
 // Manifest entries with a known functional problem beyond simple
@@ -313,7 +361,7 @@ function buildLastChecked () {
 // Known Issues bullet saying it doesn't work. Keep this in sync with that
 // section by hand when you add or resolve an issue.
 // Empty right now. Add a manifest name, e.g. new Set(['Tokyo Toshokan']), when needed.
-const KNOWN_ISSUES = new Set([])
+const KNOWN_ISSUES = new Set([]);
 
 /**
  * Make text safe to put inside a shields.io badge URL.
@@ -326,8 +374,8 @@ const KNOWN_ISSUES = new Set([])
  * @param {string} text
  * @returns {string}
  */
-function shieldsText (text) {
-	return encodeURIComponent(text.replace(/-/g, '--').replace(/_/g, '__'))
+function shieldsText(text) {
+    return encodeURIComponent(text.replace(/-/g, "--").replace(/_/g, "__"));
 }
 
 /**
@@ -342,19 +390,19 @@ function shieldsText (text) {
  * @param {Map<string, object[]>} manifestByFile
  * @returns {Map<string, { state: 'online'|'issue'|'offline' }>} keyed by manifest name
  */
-function statusByEntry (results, manifestByFile) {
-	const resultByFile = new Map(results.map(r => [r.name, r]))
-	const statuses = new Map()
-	for (const [fileKey, entries] of manifestByFile) {
-		const result = resultByFile.get(fileKey)
-		if (!result) continue
-		for (const entry of entries) {
-			let state = 'offline'
-			if (result.alive) state = KNOWN_ISSUES.has(entry.name) ? 'issue' : 'online'
-			statuses.set(entry.name, { state })
-		}
-	}
-	return statuses
+function statusByEntry(results, manifestByFile) {
+    const resultByFile = new Map(results.map(r => [r.name, r]));
+    const statuses = new Map();
+    for (const [fileKey, entries] of manifestByFile) {
+        const result = resultByFile.get(fileKey);
+        if (!result) continue;
+        for (const entry of entries) {
+            let state = "offline";
+            if (result.alive) state = KNOWN_ISSUES.has(entry.name) ? "issue" : "online";
+            statuses.set(entry.name, { state });
+        }
+    }
+    return statuses;
 }
 
 /**
@@ -362,11 +410,11 @@ function statusByEntry (results, manifestByFile) {
  * @param {{ state: string }} status
  * @returns {string} HTML
  */
-function statusCell (status) {
-	// A one-part badge: "/badge/<message>-<color>" has no gray left half,
-	// just the colored pill — it reads the same on dark and light themes.
-	const url = `https://img.shields.io/badge/${shieldsText(status.state)}-${COLORS[status.state]}?style=flat-square`
-	return `<img src="${url}" alt="${status.state}" />`
+function statusCell(status) {
+    // A one-part badge: "/badge/<message>-<color>" has no gray left half,
+    // just the colored pill — it reads the same on dark and light themes.
+    const url = `https://img.shields.io/badge/${shieldsText(status.state)}-${COLORS[status.state]}?style=flat-square`;
+    return `<img src="${url}" alt="${status.state}" />`;
 }
 
 /**
@@ -385,24 +433,27 @@ function statusCell (status) {
  * @param {Map<string, { state: string }>} statuses
  * @returns {string}
  */
-function applyStatusColumn (readme, statuses) {
-	return readme.split('\n').map(line => {
-		if (!line.startsWith('|')) return line
+function applyStatusColumn(readme, statuses) {
+    return readme
+        .split("\n")
+        .map(line => {
+            if (!line.startsWith("|")) return line;
 
-		const cells = line.split('|')
-		// A real data row looks like: "", " <img/> **Nyaa** ", ..., " <badge> ", ""
-		// — need at least a name cell and a Status cell between the
-		// leading/trailing empties from split().
-		if (cells.length < 4) return line
+            const cells = line.split("|");
+            // A real data row looks like: "", " <img/> **Nyaa** ", ..., " <badge> ", ""
+            // — need at least a name cell and a Status cell between the
+            // leading/trailing empties from split().
+            if (cells.length < 4) return line;
 
-		const nameMatch = cells[1].match(/\*\*(.+?)\*\*/)
-		if (!nameMatch) return line
-		const status = statuses.get(nameMatch[1].trim())
-		if (!status) return line
+            const nameMatch = cells[1].match(/\*\*(.+?)\*\*/);
+            if (!nameMatch) return line;
+            const status = statuses.get(nameMatch[1].trim());
+            if (!status) return line;
 
-		cells[cells.length - 2] = ` ${statusCell(status)} `
-		return cells.join('|')
-	}).join('\n')
+            cells[cells.length - 2] = ` ${statusCell(status)} `;
+            return cells.join("|");
+        })
+        .join("\n");
 }
 
 /**
@@ -415,14 +466,14 @@ function applyStatusColumn (readme, statuses) {
  * @param {object[]} results
  * @param {Map<string, object[]>} manifestByFile
  */
-async function updateReadme (results, manifestByFile) {
-	const readmePath = new URL('../README.md', import.meta.url)
-	let readme = await readFile(readmePath, 'utf8')
+async function updateReadme(results, manifestByFile) {
+    const readmePath = new URL("../README.md", import.meta.url);
+    let readme = await readFile(readmePath, "utf8");
 
-	readme = applyStatusColumn(readme, statusByEntry(results, manifestByFile))
-	readme = replaceBlock(readme, 'LAST_CHECKED', buildLastChecked())
+    readme = applyStatusColumn(readme, statusByEntry(results, manifestByFile));
+    readme = replaceBlock(readme, "LAST_CHECKED", buildLastChecked());
 
-	await writeFile(readmePath, readme, 'utf8')
+    await writeFile(readmePath, readme, "utf8");
 }
 
 /**
@@ -440,85 +491,90 @@ async function updateReadme (results, manifestByFile) {
  * slowest tagged.
  * @param {object[]} results
  */
-async function sendReport (results) {
-	const dead = results.filter(r => !r.alive)
-	const alive = results.filter(r => r.alive).sort((a, b) => a.ms - b.ms)
+async function sendReport(results) {
+    const dead = results.filter(r => !r.alive);
+    const alive = results.filter(r => r.alive).sort((a, b) => a.ms - b.ms);
 
-	let title
-	if (dead.length === 0) {
-		title = `Hayase Extensions: All ${results.length} sources alive 👌`
-	} else if (alive.length === 0) {
-		title = results.length === 1
-			? `Hayase Extensions: The only source is dead 💀`
-			: `Hayase Extensions: All ${results.length} sources dead 💀`
-	} else {
-		title = `Hayase Extensions: ${alive.length} source${alive.length === 1 ? '' : 's'} alive; ${dead.length} dead`
-	}
+    let title;
+    if (dead.length === 0) {
+        title = `Hayase Extensions: All ${results.length} sources alive 👌`;
+    } else if (alive.length === 0) {
+        title =
+            results.length === 1
+                ? `Hayase Extensions: The only source is dead 💀`
+                : `Hayase Extensions: All ${results.length} sources dead 💀`;
+    } else {
+        title = `Hayase Extensions: ${alive.length} source${alive.length === 1 ? "" : "s"} alive; ${dead.length} dead`;
+    }
 
-	// Alive lines, fastest first. Only tag fastest/slowest when there
-	// are at least two — otherwise one line would get both tags.
-	const aliveLines = alive.map((r, i) => {
-		let tag = ''
-		if (alive.length > 1) {
-			if (i === 0) tag = ' [FASTEST]'
-			else if (i === alive.length - 1) tag = ' [SLOWEST]'
-		}
-		return `✅ ${r.name} (${r.ms}ms)${tag}`
-	})
+    // Alive lines, fastest first. Only tag fastest/slowest when there
+    // are at least two — otherwise one line would get both tags.
+    const aliveLines = alive.map((r, i) => {
+        let tag = "";
+        if (alive.length > 1) {
+            if (i === 0) tag = " [FASTEST]";
+            else if (i === alive.length - 1) tag = " [SLOWEST]";
+        }
+        return `✅ ${r.name} (${r.ms}ms)${tag}`;
+    });
 
-	const sections = []
+    const sections = [];
 
-	if (dead.length > 0) {
-		sections.push(dead.map(r => `🪦 ${r.name} couldn't make it!`).join('\n'))
-		// Only promise survivors if there actually are any — otherwise
-		// we'd print "rest of it is alive" above an empty list.
-		sections.push(alive.length > 0
-			? 'Rest of it is alive, more or less...'
-			: "Not a single one made it. That's everything, gone.")
-	}
+    if (dead.length > 0) {
+        sections.push(dead.map(r => `🪦 ${r.name} couldn't make it!`).join("\n"));
+        // Only promise survivors if there actually are any — otherwise
+        // we'd print "rest of it is alive" above an empty list.
+        sections.push(
+            alive.length > 0
+                ? "Rest of it is alive, more or less..."
+                : "Not a single one made it. That's everything, gone.",
+        );
+    }
 
-	if (alive.length > 0) sections.push(aliveLines.join('\n'))
+    if (alive.length > 0) sections.push(aliveLines.join("\n"));
 
-	const res = await fetch('https://ntfy.sh/', {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({
-			topic: NTFY_TOPIC,
-			title,
-			// 3 = default, 5 = high
-			priority: dead.length > 0 ? 5 : 3,
-			message: sections.join('\n\n'),
-		}),
-	})
+    const res = await fetch("https://ntfy.sh/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            topic: NTFY_TOPIC,
+            title,
+            // 3 = default, 5 = high
+            priority: dead.length > 0 ? 5 : 3,
+            message: sections.join("\n\n"),
+        }),
+    });
 
-	if (!res.ok) {
-		console.error(`ntfy notification failed: HTTP ${res.status}`)
-	}
+    if (!res.ok) {
+        console.error(`ntfy notification failed: HTTP ${res.status}`);
+    }
 }
 
 // ─── Main ─────────────────────────────────────────────────────────────────
 
-const checkFetch = await pickFetch()
-const manifestByFile = await loadManifestByFile()
-const files = (await readdir(SRC_DIR)).filter(f => f.endsWith('.js'))
+const checkFetch = await pickFetch();
+const manifestByFile = await loadManifestByFile();
+const files = (await readdir(SRC_DIR)).filter(f => f.endsWith(".js"));
 
-console.log(`Checking ${files.length} extension(s)...\n`)
+console.log(`Checking ${files.length} extension(s)...\n`);
 
-const results = []
+const results = [];
 for (const file of files) {
-	const fileKey = file.replace(/\.js$/, '')
-	const result = await checkExtension(file, manifestByFile.get(fileKey) ?? [])
-	results.push(result)
+    const fileKey = file.replace(/\.js$/, "");
+    const result = await checkExtension(file, manifestByFile.get(fileKey) ?? []);
+    results.push(result);
 
-	console.log(`${result.alive ? 'PASS' : 'FAIL'} — ${result.displayName}${result.alive ? '' : `: ${result.message}`}`)
+    console.log(
+        `${result.alive ? "PASS" : "FAIL"} — ${result.displayName}${result.alive ? "" : `: ${result.message}`}`,
+    );
 }
 
-await sendReport(results)
-await updateReadme(results, manifestByFile)
+await sendReport(results);
+await updateReadme(results, manifestByFile);
 
-const deadCount = results.filter(r => !r.alive).length
-const aliveCount = results.length - deadCount
-console.log(`\n${aliveCount}/${results.length} sources alive`)
+const deadCount = results.filter(r => !r.alive).length;
+const aliveCount = results.length - deadCount;
+console.log(`\n${aliveCount}/${results.length} sources alive`);
 
 // Only fail the Actions run (red X) when EVERY source is down. A single
 // flaky/dead source is expected from time to time and already gets
@@ -527,4 +583,4 @@ console.log(`\n${aliveCount}/${results.length} sources alive`)
 // at all) is the actual signal worth a failed run.
 // Remove the next line entirely if you'd rather the run always show
 // green and rely on ntfy alone.
-if (aliveCount === 0) process.exit(1)
+if (aliveCount === 0) process.exit(1);

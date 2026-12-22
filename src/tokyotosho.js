@@ -42,40 +42,40 @@
 // ─── Debug ────────────────────────────────────────────────────────────────────
 // Set to true to enable detailed logging in Hayase's DevTools console
 // Set back to false before publishing
-const DEBUG_MODE = false
+const DEBUG_MODE = false;
 
 const log = {
-	_fmt (level, msg, data) {
-		if (!DEBUG_MODE) return
-		const ts = new Date().toISOString()
-		const prefix = `[TokyoTosho][${ts}][${level}]`
-		const fn = level === 'ERROR' ? 'error' : level === 'WARN' ? 'warn' : 'log'
-		data !== undefined ? console[fn](prefix, msg, data) : console[fn](prefix, msg)
-	},
-	info:  (msg, data) => log._fmt('INFO',  msg, data),
-	warn:  (msg, data) => log._fmt('WARN',  msg, data),
-	error: (msg, data) => log._fmt('ERROR', msg, data),
-	debug: (msg, data) => log._fmt('DEBUG', msg, data),
-}
+    _fmt(level, msg, data) {
+        if (!DEBUG_MODE) return;
+        const ts = new Date().toISOString();
+        const prefix = `[TokyoTosho][${ts}][${level}]`;
+        const fn = level === "ERROR" ? "error" : level === "WARN" ? "warn" : "log";
+        data !== undefined ? console[fn](prefix, msg, data) : console[fn](prefix, msg);
+    },
+    info: (msg, data) => log._fmt("INFO", msg, data),
+    warn: (msg, data) => log._fmt("WARN", msg, data),
+    error: (msg, data) => log._fmt("ERROR", msg, data),
+    debug: (msg, data) => log._fmt("DEBUG", msg, data),
+};
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Must stay on the same site as the manifest "url" in index.json (see above)
-const BASE_URL = 'https://www.tokyotosho.info'
+const BASE_URL = "https://www.tokyotosho.info";
 
 // Default categories: 1 = Anime, 11 = Batch. Can be changed via Hayase options.
-const DEFAULT_CATEGORIES = '1,11'
+const DEFAULT_CATEGORIES = "1,11";
 
 // The site's "Batch" category number — batch() also searches it on its own
-const BATCH_CATEGORY = '11'
+const BATCH_CATEGORY = "11";
 
 // Fetch timeout in ms
-const TIMEOUT_MS = 15000
+const TIMEOUT_MS = 15000;
 
 // Max retries on network failure
-const MAX_RETRIES = 2
+const MAX_RETRIES = 2;
 
 // File types that are never a video (manga scans, archives, books)
-const NOT_VIDEO = /\.(zip|rar|7z|cbz|cbr|pdf|epub)$/i
+const NOT_VIDEO = /\.(zip|rar|7z|cbz|cbr|pdf|epub)$/i;
 
 // ─── Small text helpers ──────────────────────────────────────────────────────
 
@@ -85,17 +85,17 @@ const NOT_VIDEO = /\.(zip|rar|7z|cbz|cbr|pdf|epub)$/i
  * @param {string} text
  * @returns {string}
  */
-function decodeEntities (text) {
-	return text
-		.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-		.replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-		.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-		.replace(/&quot;/g, '"')
-		.replace(/&apos;/g, "'")
-		.replace(/&lt;/g, '<')
-		.replace(/&gt;/g, '>')
-		.replace(/&amp;/g, '&')  // last, so "&amp;lt;" becomes "&lt;" and not "<"
-		.trim()
+function decodeEntities(text) {
+    return text
+        .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+        .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+        .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+        .replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&amp;/g, "&") // last, so "&amp;lt;" becomes "&lt;" and not "<"
+        .trim();
 }
 
 /**
@@ -105,9 +105,9 @@ function decodeEntities (text) {
  * @param {string} tag
  * @returns {string}
  */
-function pickTag (item, tag) {
-	const m = item.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tag}>`, 'i'))
-	return m ? decodeEntities(m[1]) : ''
+function pickTag(item, tag) {
+    const m = item.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tag}>`, "i"));
+    return m ? decodeEntities(m[1]) : "";
 }
 
 /**
@@ -115,12 +115,12 @@ function pickTag (item, tag) {
  * @param {string} text
  * @returns {number}
  */
-function parseSize (text) {
-	const m = text.match(/([\d.]+)\s*(KiB|MiB|GiB|TiB|KB|MB|GB|TB)\b/i)
-	if (!m) return 0
-	const value = parseFloat(m[1])
-	const power = { K: 1, M: 2, G: 3, T: 4 }[m[2][0].toUpperCase()]
-	return Math.round(value * 1024 ** power)
+function parseSize(text) {
+    const m = text.match(/([\d.]+)\s*(KiB|MiB|GiB|TiB|KB|MB|GB|TB)\b/i);
+    if (!m) return 0;
+    const value = parseFloat(m[1]);
+    const power = { K: 1, M: 2, G: 3, T: 4 }[m[2][0].toUpperCase()];
+    return Math.round(value * 1024 ** power);
 }
 
 /**
@@ -132,19 +132,19 @@ function parseSize (text) {
  * @param {string} base32
  * @returns {string | null}  — null if the text isn't valid base32
  */
-function base32ToHex (base32) {
-	const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
-	let bits = ''
-	for (const char of base32.toUpperCase()) {
-		const value = ALPHABET.indexOf(char)
-		if (value === -1) return null
-		bits += value.toString(2).padStart(5, '0')
-	}
-	let hex = ''
-	for (let i = 0; i + 4 <= bits.length; i += 4) {
-		hex += parseInt(bits.slice(i, i + 4), 2).toString(16)
-	}
-	return hex
+function base32ToHex(base32) {
+    const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+    let bits = "";
+    for (const char of base32.toUpperCase()) {
+        const value = ALPHABET.indexOf(char);
+        if (value === -1) return null;
+        bits += value.toString(2).padStart(5, "0");
+    }
+    let hex = "";
+    for (let i = 0; i + 4 <= bits.length; i += 4) {
+        hex += parseInt(bits.slice(i, i + 4), 2).toString(16);
+    }
+    return hex;
 }
 
 /**
@@ -153,13 +153,13 @@ function base32ToHex (base32) {
  * @param {string} magnet
  * @returns {string | null}
  */
-function hashFromMagnet (magnet) {
-	const m = magnet.match(/xt=urn:btih:([a-z0-9]+)/i)
-	if (!m) return null
-	const raw = m[1]
-	if (/^[0-9a-f]{40}$/i.test(raw)) return raw.toLowerCase()
-	if (/^[a-z2-7]{32}$/i.test(raw)) return base32ToHex(raw)
-	return null
+function hashFromMagnet(magnet) {
+    const m = magnet.match(/xt=urn:btih:([a-z0-9]+)/i);
+    if (!m) return null;
+    const raw = m[1];
+    if (/^[0-9a-f]{40}$/i.test(raw)) return raw.toLowerCase();
+    if (/^[a-z2-7]{32}$/i.test(raw)) return base32ToHex(raw);
+    return null;
 }
 
 /**
@@ -167,17 +167,18 @@ function hashFromMagnet (magnet) {
  * @param {string} magnet
  * @returns {string[]}  — tracker URLs, decoded
  */
-function trackersFromMagnet (magnet) {
-	const query = magnet.split('?')[1] || ''
-	return query.split('&')
-		.filter(part => part.startsWith('tr='))
-		.map(part => {
-			try {
-				return decodeURIComponent(part.slice(3))
-			} catch {
-				return part.slice(3)
-			}
-		})
+function trackersFromMagnet(magnet) {
+    const query = magnet.split("?")[1] || "";
+    return query
+        .split("&")
+        .filter(part => part.startsWith("tr="))
+        .map(part => {
+            try {
+                return decodeURIComponent(part.slice(3));
+            } catch {
+                return part.slice(3);
+            }
+        });
 }
 
 /**
@@ -187,9 +188,9 @@ function trackersFromMagnet (magnet) {
  * @param {string[]} trackers
  * @returns {string}
  */
-function buildMagnet (hash, title, trackers) {
-	const tr = trackers.map(t => `&tr=${encodeURIComponent(t)}`).join('')
-	return `magnet:?xt=urn:btih:${hash}&dn=${encodeURIComponent(title)}${tr}`
+function buildMagnet(hash, title, trackers) {
+    const tr = trackers.map(t => `&tr=${encodeURIComponent(t)}`).join("");
+    return `magnet:?xt=urn:btih:${hash}&dn=${encodeURIComponent(title)}${tr}`;
 }
 
 // ─── Episode, batch and season checks ────────────────────────────────────────
@@ -211,17 +212,17 @@ function buildMagnet (hash, title, trackers) {
  * @param {number} episode
  * @returns {boolean}
  */
-function titleMatchesEpisode (title, episode) {
-	// Strip leading zeros: "07" and 7 both become "7", then we allow any zeros back in
-	const n = String(Number(episode))
-	const patterns = [
-		`S\\d{1,2}E0*${n}(?!\\d)`,                         // S02E07
-		`(?<![A-Za-z])[Ee][Pp]?\\s?0*${n}(?!\\d)`,         // E07, EP07, Ep 7
-		`Episode\\s*0*${n}(?!\\d)`,                         // Episode 7
-		`[-–]\\s*0*${n}(?:v\\d+)?(?!\\d)(?!\\s?[pP]\\b)`,  // - 07, - 07v2 (but not "- 1080p")
-		`\\[0*${n}(?:v\\d+)?(?:\\s*END)?\\]`,               // [07], [07v2], [10 END]
-	]
-	return patterns.some(p => new RegExp(p, 'i').test(title))
+function titleMatchesEpisode(title, episode) {
+    // Strip leading zeros: "07" and 7 both become "7", then we allow any zeros back in
+    const n = String(Number(episode));
+    const patterns = [
+        `S\\d{1,2}E0*${n}(?!\\d)`, // S02E07
+        `(?<![A-Za-z])[Ee][Pp]?\\s?0*${n}(?!\\d)`, // E07, EP07, Ep 7
+        `Episode\\s*0*${n}(?!\\d)`, // Episode 7
+        `[-–]\\s*0*${n}(?:v\\d+)?(?!\\d)(?!\\s?[pP]\\b)`, // - 07, - 07v2 (but not "- 1080p")
+        `\\[0*${n}(?:v\\d+)?(?:\\s*END)?\\]`, // [07], [07v2], [10 END]
+    ];
+    return patterns.some(p => new RegExp(p, "i").test(title));
 }
 
 /**
@@ -237,35 +238,37 @@ function titleMatchesEpisode (title, episode) {
  * @param {string} title
  * @returns {boolean}
  */
-function looksLikeBatch (title) {
-	// Old releases use "_" or "." instead of spaces ("Cowboy_Bebop_03-05.DVD"),
-	// so turn those into spaces first. Then remove things that look like numbers
-	// but aren't episodes: resolutions ("1080p", "1920x1080"), codecs ("x265"),
-	// and counters like "100-nin"
-	const t = title
-		.replace(/[_.]/g, ' ')
-		.replace(/\b\d{3,4}[pP]\b/g, ' ')
-		.replace(/\b\d{3,4}\s*[xX×]\s*\d{3,4}\b/g, ' ')
-		.replace(/\b[xh]\.?26[45]\b/gi, ' ')
-		.replace(/\b\d{1,3}-nin\b/gi, ' ')
+function looksLikeBatch(title) {
+    // Old releases use "_" or "." instead of spaces ("Cowboy_Bebop_03-05.DVD"),
+    // so turn those into spaces first. Then remove things that look like numbers
+    // but aren't episodes: resolutions ("1080p", "1920x1080"), codecs ("x265"),
+    // and counters like "100-nin"
+    const t = title
+        .replace(/[_.]/g, " ")
+        .replace(/\b\d{3,4}[pP]\b/g, " ")
+        .replace(/\b\d{3,4}\s*[xX×]\s*\d{3,4}\b/g, " ")
+        .replace(/\b[xh]\.?26[45]\b/gi, " ")
+        .replace(/\b\d{1,3}-nin\b/gi, " ");
 
-	// 1. Episode range: "01-12", "01 ~ 28", "S03E01-E12", "0001-1000"
-	if (/\b\d{1,4}\s*[-~]\s*E?\d{1,4}\b/i.test(t)) return true
+    // 1. Episode range: "01-12", "01 ~ 28", "S03E01-E12", "0001-1000"
+    if (/\b\d{1,4}\s*[-~]\s*E?\d{1,4}\b/i.test(t)) return true;
 
-	// 2. Explicit words
-	if (/\b(batch|complete)\b/i.test(t)) return true
+    // 2. Explicit words
+    if (/\b(batch|complete)\b/i.test(t)) return true;
 
-	// 3. A single-episode marker means this is one episode
-	const singleEpisode = [
-		/S\d{1,2}E\d{1,4}/i,                         // S02E07
-		/(?<![A-Za-z])EP?\s?\d{1,4}\b/i,             // E07, EP07, Ep 7
-		/\s[-–]\s\d{1,4}(?:v\d+)?(?=[\s[(.]|$)/,     // " - 07", " - 07v2"
-		/\[\d{1,4}(?:v\d+)?(?:\s*END)?\]/i,          // [07], [10 END]
-	]
-	if (singleEpisode.some(p => p.test(t))) return false
+    // 3. A single-episode marker means this is one episode
+    const singleEpisode = [
+        /S\d{1,2}E\d{1,4}/i, // S02E07
+        /(?<![A-Za-z])EP?\s?\d{1,4}\b/i, // E07, EP07, Ep 7
+        /\s[-–]\s\d{1,4}(?:v\d+)?(?=[\s[(.]|$)/, // " - 07", " - 07v2"
+        /\[\d{1,4}(?:v\d+)?(?:\s*END)?\]/i, // [07], [10 END]
+    ];
+    if (singleEpisode.some(p => p.test(t))) return false;
 
-	// 4. A season with no episode, or a volume
-	return /\bS\d{1,2}\b|\bSeason\s*\d{1,2}\b|\b\d{1,2}(?:st|nd|rd|th)\s+Season\b|\bvol\.?\s*\d/i.test(t)
+    // 4. A season with no episode, or a volume
+    return /\bS\d{1,2}\b|\bSeason\s*\d{1,2}\b|\b\d{1,2}(?:st|nd|rd|th)\s+Season\b|\bvol\.?\s*\d/i.test(
+        t,
+    );
 }
 
 /**
@@ -277,19 +280,19 @@ function looksLikeBatch (title) {
  * @param {string} title
  * @returns {number | null}
  */
-function seasonOf (title) {
-	const patterns = [
-		/\bS(\d{1,2})E\d/i,                         // S02E07
-		/\bS(\d{1,2})\b/i,                          // S2, S02
-		/\b(\d{1,2})(?:st|nd|rd|th)\s+Season\b/i,   // 2nd Season
-		/\bSeason\s*(\d{1,2})\b/i,                  // Season 2
-		/第\s*(\d{1,2})\s*[季期]/,                   // 第2期
-	]
-	for (const p of patterns) {
-		const m = title.match(p)
-		if (m) return Number(m[1])
-	}
-	return null
+function seasonOf(title) {
+    const patterns = [
+        /\bS(\d{1,2})E\d/i, // S02E07
+        /\bS(\d{1,2})\b/i, // S2, S02
+        /\b(\d{1,2})(?:st|nd|rd|th)\s+Season\b/i, // 2nd Season
+        /\bSeason\s*(\d{1,2})\b/i, // Season 2
+        /第\s*(\d{1,2})\s*[季期]/, // 第2期
+    ];
+    for (const p of patterns) {
+        const m = title.match(p);
+        if (m) return Number(m[1]);
+    }
+    return null;
 }
 
 /**
@@ -299,15 +302,15 @@ function seasonOf (title) {
  * @param {string} title
  * @returns {string}
  */
-function stripSeason (title) {
-	return title
-		.replace(/\b\d{1,2}(?:st|nd|rd|th)\s+Season\b/gi, ' ')
-		.replace(/\bSeason\s*\d{1,2}\b/gi, ' ')
-		.replace(/\bPart\s*\d{1,2}\b/gi, ' ')
-		.replace(/\bS\d{1,2}\b/g, ' ')
-		.replace(/第\s*[\d一二三四五六七八九十]+\s*[季期]/g, ' ')
-		.replace(/\s+/g, ' ')
-		.trim()
+function stripSeason(title) {
+    return title
+        .replace(/\b\d{1,2}(?:st|nd|rd|th)\s+Season\b/gi, " ")
+        .replace(/\bSeason\s*\d{1,2}\b/gi, " ")
+        .replace(/\bPart\s*\d{1,2}\b/gi, " ")
+        .replace(/\bS\d{1,2}\b/g, " ")
+        .replace(/第\s*[\d一二三四五六七八九十]+\s*[季期]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
 }
 
 /**
@@ -316,11 +319,11 @@ function stripSeason (title) {
  * @param {string} title
  * @returns {string}
  */
-function cleanTitle (title) {
-	return title
-		.replace(/[<>",]/g, ' ')
-		.replace(/\s+/g, ' ')
-		.trim()
+function cleanTitle(title) {
+    return title
+        .replace(/[<>",]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
 }
 
 /**
@@ -328,12 +331,12 @@ function cleanTitle (title) {
  * @param {string[]} titles
  * @returns {number | null}
  */
-function wantedSeasonOf (titles) {
-	for (const t of titles || []) {
-		const s = t ? seasonOf(t) : null
-		if (s != null) return s
-	}
-	return null
+function wantedSeasonOf(titles) {
+    for (const t of titles || []) {
+        const s = t ? seasonOf(t) : null;
+        if (s != null) return s;
+    }
+    return null;
 }
 
 /**
@@ -351,11 +354,14 @@ function wantedSeasonOf (titles) {
  * @param {number} [absoluteEpisode]
  * @returns {number | null}
  */
-function seasonToCheck (titles, episode, absoluteEpisode) {
-	const stated = wantedSeasonOf(titles)
-	if (stated != null) return stated
-	const laterSeason = episode != null && absoluteEpisode != null && Number(absoluteEpisode) !== Number(episode)
-	return laterSeason ? null : 1
+function seasonToCheck(titles, episode, absoluteEpisode) {
+    const stated = wantedSeasonOf(titles);
+    if (stated != null) return stated;
+    const laterSeason =
+        episode != null &&
+        absoluteEpisode != null &&
+        Number(absoluteEpisode) !== Number(episode);
+    return laterSeason ? null : 1;
 }
 
 /**
@@ -366,19 +372,19 @@ function seasonToCheck (titles, episode, absoluteEpisode) {
  * @param {string[]} titles  — query.titles from Hayase
  * @returns {string[]}
  */
-function baseTitles (titles) {
-	const seen = new Set()
-	const out = []
-	for (const t of (titles || []).slice(0, 3)) {
-		if (!t) continue
-		const base = cleanTitle(stripSeason(t)) || cleanTitle(t)
-		const key = base.toLowerCase()
-		if (base && !seen.has(key)) {
-			seen.add(key)
-			out.push(base)
-		}
-	}
-	return out
+function baseTitles(titles) {
+    const seen = new Set();
+    const out = [];
+    for (const t of (titles || []).slice(0, 3)) {
+        if (!t) continue;
+        const base = cleanTitle(stripSeason(t)) || cleanTitle(t);
+        const key = base.toLowerCase();
+        if (base && !seen.has(key)) {
+            seen.add(key);
+            out.push(base);
+        }
+    }
+    return out;
 }
 
 /**
@@ -387,12 +393,12 @@ function baseTitles (titles) {
  * @param {string} text
  * @returns {string}
  */
-function normalize (text) {
-	return text
-		.toLowerCase()
-		.replace(/['’]/g, '')
-		.replace(/[^\p{L}\p{N}]+/gu, ' ')
-		.trim()
+function normalize(text) {
+    return text
+        .toLowerCase()
+        .replace(/['’]/g, "")
+        .replace(/[^\p{L}\p{N}]+/gu, " ")
+        .trim();
 }
 
 /**
@@ -407,13 +413,15 @@ function normalize (text) {
  * @param {string[]} names  — from baseTitles()
  * @returns {boolean}
  */
-function titleNamesShow (title, names) {
-	const padded = ` ${normalize(title)} `
-	return names.some(name => {
-		const words = normalize(name).split(' ').filter(Boolean)
-		if (!words.length) return false
-		return words.every(w => /^[a-z0-9]+$/.test(w) ? padded.includes(` ${w} `) : padded.includes(w))
-	})
+function titleNamesShow(title, names) {
+    const padded = ` ${normalize(title)} `;
+    return names.some(name => {
+        const words = normalize(name).split(" ").filter(Boolean);
+        if (!words.length) return false;
+        return words.every(w =>
+            /^[a-z0-9]+$/.test(w) ? padded.includes(` ${w} `) : padded.includes(w),
+        );
+    });
 }
 
 // ─── Network ─────────────────────────────────────────────────────────────────
@@ -427,30 +435,39 @@ function titleNamesShow (title, names) {
  * @param {number} [retries]
  * @returns {Promise<Response>}
  */
-async function fetchWithRetry (fetchFn, url, retries = MAX_RETRIES) {
-	for (let attempt = 0; attempt <= retries; attempt++) {
-		const controller = new AbortController()
-		const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
-		log.info(`Fetch attempt ${attempt + 1}/${retries + 1}`, { url })
-		try {
-			const res = await fetchFn(url, { signal: controller.signal })
-			clearTimeout(timer)
-			if (!res.ok) throw new Error(`Tokyo Toshokan returned HTTP ${res.status}. The site may be down or blocked.`)
-			log.info('Fetch OK', { status: res.status, url })
-			return res
-		} catch (err) {
-			clearTimeout(timer)
-			log.warn(`Fetch failed (attempt ${attempt + 1})`, { url, error: err.message })
-			if (attempt === retries) {
-				// Throw user-friendly error on final failure
-				if (err.name === 'AbortError') throw new Error(`Tokyo Toshokan did not respond within ${TIMEOUT_MS / 1000}s. The site may be slow or blocked.`)
-				if (err.message.startsWith('Tokyo Toshokan')) throw err
-				throw new Error(`Could not reach Tokyo Toshokan: ${err.message}`)
-			}
-			// Backoff: 500ms, 1000ms
-			await new Promise(r => setTimeout(r, 500 * (attempt + 1)))
-		}
-	}
+async function fetchWithRetry(fetchFn, url, retries = MAX_RETRIES) {
+    for (let attempt = 0; attempt <= retries; attempt++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+        log.info(`Fetch attempt ${attempt + 1}/${retries + 1}`, { url });
+        try {
+            const res = await fetchFn(url, { signal: controller.signal });
+            clearTimeout(timer);
+            if (!res.ok)
+                throw new Error(
+                    `Tokyo Toshokan returned HTTP ${res.status}. The site may be down or blocked.`,
+                );
+            log.info("Fetch OK", { status: res.status, url });
+            return res;
+        } catch (err) {
+            clearTimeout(timer);
+            log.warn(`Fetch failed (attempt ${attempt + 1})`, {
+                url,
+                error: err.message,
+            });
+            if (attempt === retries) {
+                // Throw user-friendly error on final failure
+                if (err.name === "AbortError")
+                    throw new Error(
+                        `Tokyo Toshokan did not respond within ${TIMEOUT_MS / 1000}s. The site may be slow or blocked.`,
+                    );
+                if (err.message.startsWith("Tokyo Toshokan")) throw err;
+                throw new Error(`Could not reach Tokyo Toshokan: ${err.message}`);
+            }
+            // Backoff: 500ms, 1000ms
+            await new Promise(r => setTimeout(r, 500 * (attempt + 1)));
+        }
+    }
 }
 
 /**
@@ -459,9 +476,11 @@ async function fetchWithRetry (fetchFn, url, retries = MAX_RETRIES) {
  * @param {object} options
  * @returns {string}
  */
-function getCategories (options = {}) {
-	const cleaned = String(options.categories ?? '').replace(/[^\d,]/g, '').replace(/^,+|,+$/g, '')
-	return cleaned || DEFAULT_CATEGORIES
+function getCategories(options = {}) {
+    const cleaned = String(options.categories ?? "")
+        .replace(/[^\d,]/g, "")
+        .replace(/^,+|,+$/g, "");
+    return cleaned || DEFAULT_CATEGORIES;
 }
 
 /**
@@ -471,9 +490,9 @@ function getCategories (options = {}) {
  * @param {string} categories
  * @returns {string}
  */
-function buildSearchURL (terms, categories) {
-	const params = new URLSearchParams({ terms, filter: categories })
-	return `${BASE_URL}/rss.php?${params.toString()}`
+function buildSearchURL(terms, categories) {
+    const params = new URLSearchParams({ terms, filter: categories });
+    return `${BASE_URL}/rss.php?${params.toString()}`;
 }
 
 // ─── Parsing the RSS feed ────────────────────────────────────────────────────
@@ -484,48 +503,50 @@ function buildSearchURL (terms, categories) {
  * @param {string} xml
  * @returns {{ hash: string, title: string, trackers: string[], size: number, date: Date, category: string }[]}
  */
-function parseRSS (xml) {
-	if (!xml.includes('<rss') && !xml.includes('<channel')) {
-		throw new Error('Tokyo Toshokan returned a non-RSS response. The site may have changed or be blocking requests.')
-	}
+function parseRSS(xml) {
+    if (!xml.includes("<rss") && !xml.includes("<channel")) {
+        throw new Error(
+            "Tokyo Toshokan returned a non-RSS response. The site may have changed or be blocking requests.",
+        );
+    }
 
-	const rows = []
-	const itemRe = /<item>([\s\S]*?)<\/item>/g
-	let m
-	while ((m = itemRe.exec(xml)) !== null) {
-		const item = m[1]
+    const rows = [];
+    const itemRe = /<item>([\s\S]*?)<\/item>/g;
+    let m;
+    while ((m = itemRe.exec(xml)) !== null) {
+        const item = m[1];
 
-		const title = pickTag(item, 'title')
-		if (!title) continue
-		if (NOT_VIDEO.test(title)) {
-			log.debug('Skipped (not a video)', { title })
-			continue
-		}
+        const title = pickTag(item, "title");
+        if (!title) continue;
+        if (NOT_VIDEO.test(title)) {
+            log.debug("Skipped (not a video)", { title });
+            continue;
+        }
 
-		// The description is HTML with the magnet link inside an <a href="...">
-		const description = pickTag(item, 'description')
-		const magnetMatch = description.match(/magnet:\?[^"'<\s]+/i)
-		const magnet = magnetMatch ? decodeEntities(magnetMatch[0]) : ''
-		const hash = magnet ? hashFromMagnet(magnet) : null
-		if (!hash) {
-			log.debug('Skipped (no usable info hash)', { title })
-			continue
-		}
+        // The description is HTML with the magnet link inside an <a href="...">
+        const description = pickTag(item, "description");
+        const magnetMatch = description.match(/magnet:\?[^"'<\s]+/i);
+        const magnet = magnetMatch ? decodeEntities(magnetMatch[0]) : "";
+        const hash = magnet ? hashFromMagnet(magnet) : null;
+        if (!hash) {
+            log.debug("Skipped (no usable info hash)", { title });
+            continue;
+        }
 
-		const date = new Date(pickTag(item, 'pubDate'))
+        const date = new Date(pickTag(item, "pubDate"));
 
-		rows.push({
-			hash,
-			title,
-			trackers: trackersFromMagnet(magnet),
-			size:     parseSize(description),
-			date:     Number.isFinite(date.getTime()) ? date : new Date(0),
-			category: pickTag(item, 'category'),
-		})
-	}
+        rows.push({
+            hash,
+            title,
+            trackers: trackersFromMagnet(magnet),
+            size: parseSize(description),
+            date: Number.isFinite(date.getTime()) ? date : new Date(0),
+            category: pickTag(item, "category"),
+        });
+    }
 
-	log.info('parseRSS complete', { rows: rows.length })
-	return rows
+    log.info("parseRSS complete", { rows: rows.length });
+    return rows;
 }
 
 // ─── Filters ─────────────────────────────────────────────────────────────────
@@ -536,10 +557,11 @@ function parseRSS (xml) {
  * @param {string} title
  * @returns {string | null}  — e.g. '1080', or null if not stated
  */
-function resolutionOf (title) {
-	const m = title.match(/\b(2160|1080|720|540|480)[pP]\b/) ||
-		title.match(/\b\d{3,4}\s*[xX×]\s*(2160|1080|720|540|480)\b/)
-	return m ? m[1] : null
+function resolutionOf(title) {
+    const m =
+        title.match(/\b(2160|1080|720|540|480)[pP]\b/) ||
+        title.match(/\b\d{3,4}\s*[xX×]\s*(2160|1080|720|540|480)\b/);
+    return m ? m[1] : null;
 }
 
 /**
@@ -549,12 +571,12 @@ function resolutionOf (title) {
  * @param {string} resolution  — e.g. '1080', '720', '' (empty = no preference)
  * @returns {object[]}
  */
-function filterByResolution (rows, resolution) {
-	if (!resolution) return rows
-	return rows.filter(r => {
-		const found = resolutionOf(r.title)
-		return !found || found === String(resolution)
-	})
+function filterByResolution(rows, resolution) {
+    if (!resolution) return rows;
+    return rows.filter(r => {
+        const found = resolutionOf(r.title);
+        return !found || found === String(resolution);
+    });
 }
 
 /**
@@ -567,11 +589,11 @@ function filterByResolution (rows, resolution) {
  * @param {number | null} wantedSeason
  * @returns {'yes' | 'no' | 'unknown'}
  */
-function seasonMatch (row, wantedSeason) {
-	if (wantedSeason == null) return 'yes'
-	const s = seasonOf(row.title)
-	if (s == null) return 'unknown'
-	return s === wantedSeason ? 'yes' : 'no'
+function seasonMatch(row, wantedSeason) {
+    if (wantedSeason == null) return "yes";
+    const s = seasonOf(row.title);
+    if (s == null) return "unknown";
+    return s === wantedSeason ? "yes" : "no";
 }
 
 /**
@@ -581,11 +603,11 @@ function seasonMatch (row, wantedSeason) {
  * @param {object} row
  * @returns {boolean}
  */
-function isBatch (row) {
-	if (looksLikeBatch(row.title)) return true
-	if (row.category.toLowerCase() !== 'batch') return false
-	// "Batch" category but the title names one episode? Trust the title.
-	return !/S\d{1,2}E\d{1,4}|\s[-–]\s\d{1,4}(?:v\d+)?(?=[\s[(.]|$)/i.test(row.title)
+function isBatch(row) {
+    if (looksLikeBatch(row.title)) return true;
+    if (row.category.toLowerCase() !== "batch") return false;
+    // "Batch" category but the title names one episode? Trust the title.
+    return !/S\d{1,2}E\d{1,4}|\s[-–]\s\d{1,4}(?:v\d+)?(?=[\s[(.]|$)/i.test(row.title);
 }
 
 /**
@@ -596,13 +618,13 @@ function isBatch (row) {
  * @param {number | null} wantedSeason
  * @returns {object[]}
  */
-function filterBatchesBySeason (rows, wantedSeason) {
-	return rows.filter(r => {
-		const match = seasonMatch(r, wantedSeason)
-		if (match === 'no') return false
-		if (match === 'unknown') return !(wantedSeason > 1)
-		return true
-	})
+function filterBatchesBySeason(rows, wantedSeason) {
+    return rows.filter(r => {
+        const match = seasonMatch(r, wantedSeason);
+        if (match === "no") return false;
+        if (match === "unknown") return !(wantedSeason > 1);
+        return true;
+    });
 }
 
 /**
@@ -622,17 +644,18 @@ function filterBatchesBySeason (rows, wantedSeason) {
  * @param {number | null} wantedSeason
  * @returns {object[]}
  */
-function filterByEpisode (rows, episode, absoluteEpisode, wantedSeason) {
-	const hasAbsolute = absoluteEpisode != null && Number(absoluteEpisode) !== Number(episode)
-	return rows.filter(r => {
-		if (isBatch(r)) return false
-		const match = seasonMatch(r, wantedSeason)
-		if (match === 'no') return false
-		const byEpisode  = titleMatchesEpisode(r.title, episode)
-		const byAbsolute = hasAbsolute && titleMatchesEpisode(r.title, absoluteEpisode)
-		if (match === 'unknown' && wantedSeason > 1) return byAbsolute
-		return byEpisode || byAbsolute
-	})
+function filterByEpisode(rows, episode, absoluteEpisode, wantedSeason) {
+    const hasAbsolute =
+        absoluteEpisode != null && Number(absoluteEpisode) !== Number(episode);
+    return rows.filter(r => {
+        if (isBatch(r)) return false;
+        const match = seasonMatch(r, wantedSeason);
+        if (match === "no") return false;
+        const byEpisode = titleMatchesEpisode(r.title, episode);
+        const byAbsolute = hasAbsolute && titleMatchesEpisode(r.title, absoluteEpisode);
+        if (match === "unknown" && wantedSeason > 1) return byAbsolute;
+        return byEpisode || byAbsolute;
+    });
 }
 
 /**
@@ -643,10 +666,10 @@ function filterByEpisode (rows, episode, absoluteEpisode, wantedSeason) {
  * @param {string[]} exclusions
  * @returns {object[]}
  */
-function applyExclusions (rows, exclusions) {
-	if (!exclusions?.length) return rows
-	const lower = exclusions.map(e => e.toLowerCase())
-	return rows.filter(r => !lower.some(ex => r.title.toLowerCase().includes(ex)))
+function applyExclusions(rows, exclusions) {
+    if (!exclusions?.length) return rows;
+    const lower = exclusions.map(e => e.toLowerCase());
+    return rows.filter(r => !lower.some(ex => r.title.toLowerCase().includes(ex)));
 }
 
 // ─── Building results ────────────────────────────────────────────────────────
@@ -660,20 +683,20 @@ function applyExclusions (rows, exclusions) {
  * @param {'batch' | undefined} type
  * @returns {object}
  */
-function toResult (row, accuracy, type) {
-	const result = {
-		title:     row.title,
-		link:      buildMagnet(row.hash, row.title, row.trackers),
-		hash:      row.hash,
-		seeders:   0,
-		leechers:  0,
-		downloads: 0,
-		size:      row.size,
-		date:      row.date,
-		accuracy,
-	}
-	if (type) result.type = type
-	return result
+function toResult(row, accuracy, type) {
+    const result = {
+        title: row.title,
+        link: buildMagnet(row.hash, row.title, row.trackers),
+        hash: row.hash,
+        seeders: 0,
+        leechers: 0,
+        downloads: 0,
+        size: row.size,
+        date: row.date,
+        accuracy,
+    };
+    if (type) result.type = type;
+    return result;
 }
 
 // ─── Search flow ─────────────────────────────────────────────────────────────
@@ -689,30 +712,42 @@ function toResult (row, accuracy, type) {
  * @param {(rows: object[]) => object[]} keep
  * @returns {Promise<object[]>}
  */
-async function searchAll (query, searches, keep) {
-	if (!searches.length) return []
+async function searchAll(query, searches, keep) {
+    if (!searches.length) return [];
 
-	const outcomes = await Promise.allSettled(searches.map(async ({ terms, categories }) => {
-		const res  = await fetchWithRetry(query.fetch, buildSearchURL(terms, categories))
-		const rows = parseRSS(await res.text())
-		const kept = keep(rows)
-		log.info('Search result', { terms, categories, raw: rows.length, kept: kept.length })
-		return kept
-	}))
+    const outcomes = await Promise.allSettled(
+        searches.map(async ({ terms, categories }) => {
+            const res = await fetchWithRetry(
+                query.fetch,
+                buildSearchURL(terms, categories),
+            );
+            const rows = parseRSS(await res.text());
+            const kept = keep(rows);
+            log.info("Search result", {
+                terms,
+                categories,
+                raw: rows.length,
+                kept: kept.length,
+            });
+            return kept;
+        }),
+    );
 
-	const failures = outcomes.filter(o => o.status === 'rejected')
-	if (failures.length === outcomes.length) throw failures[0].reason
-	failures.forEach(f => log.warn('A search failed, using the others', { error: f.reason?.message }))
+    const failures = outcomes.filter(o => o.status === "rejected");
+    if (failures.length === outcomes.length) throw failures[0].reason;
+    failures.forEach(f =>
+        log.warn("A search failed, using the others", { error: f.reason?.message }),
+    );
 
-	// Merge, keeping the first copy of each info hash
-	const byHash = new Map()
-	for (const o of outcomes) {
-		if (o.status !== 'fulfilled') continue
-		for (const row of o.value) {
-			if (!byHash.has(row.hash)) byHash.set(row.hash, row)
-		}
-	}
-	return applyExclusions([...byHash.values()], query.exclusions)
+    // Merge, keeping the first copy of each info hash
+    const byHash = new Map();
+    for (const o of outcomes) {
+        if (o.status !== "fulfilled") continue;
+        for (const row of o.value) {
+            if (!byHash.has(row.hash)) byHash.set(row.hash, row);
+        }
+    }
+    return applyExclusions([...byHash.values()], query.exclusions);
 }
 
 /**
@@ -720,8 +755,8 @@ async function searchAll (query, searches, keep) {
  * @param {number} n
  * @returns {string}
  */
-function pad (n) {
-	return String(Number(n)).padStart(2, '0')
+function pad(n) {
+    return String(Number(n)).padStart(2, "0");
 }
 
 // ─── Extension Export ─────────────────────────────────────────────────────────
@@ -729,113 +764,158 @@ function pad (n) {
 // Hayase loads this directly from the bundled dist/tokyotosho.js file.
 
 export default {
+    /**
+     * Health check — Hayase calls this to verify the extension is working.
+     * Must return true if OK, or throw a descriptive error if not.
+     */
+    async test(query) {
+        log.info("test() called");
+        const fetchFn = query?.fetch ?? fetch;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+        try {
+            const res = await fetchFn(`${BASE_URL}/rss.php`, {
+                signal: controller.signal,
+            });
+            if (!res.ok)
+                throw new Error(
+                    `Tokyo Toshokan returned HTTP ${res.status}. The site may be down.`,
+                );
+            log.info("test() passed");
+            return true;
+        } catch (err) {
+            if (err.name === "AbortError")
+                throw new Error(
+                    `Tokyo Toshokan did not respond within ${TIMEOUT_MS / 1000}s. Check your network.`,
+                );
+            if (err.message.startsWith("Tokyo Toshokan")) throw err;
+            throw new Error(`Could not reach Tokyo Toshokan: ${err.message}`);
+        } finally {
+            clearTimeout(timer);
+        }
+    },
 
-	/**
-	 * Health check — Hayase calls this to verify the extension is working.
-	 * Must return true if OK, or throw a descriptive error if not.
-	 */
-	async test (query) {
-		log.info('test() called')
-		const fetchFn = query?.fetch ?? fetch
-		const controller = new AbortController()
-		const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
-		try {
-			const res = await fetchFn(`${BASE_URL}/rss.php`, { signal: controller.signal })
-			if (!res.ok) throw new Error(`Tokyo Toshokan returned HTTP ${res.status}. The site may be down.`)
-			log.info('test() passed')
-			return true
-		} catch (err) {
-			if (err.name === 'AbortError') throw new Error(`Tokyo Toshokan did not respond within ${TIMEOUT_MS / 1000}s. Check your network.`)
-			if (err.message.startsWith('Tokyo Toshokan')) throw err
-			throw new Error(`Could not reach Tokyo Toshokan: ${err.message}`)
-		} finally {
-			clearTimeout(timer)
-		}
-	},
+    /**
+     * Single episode search.
+     * Searches "<name> <episode>" (and "<name> <absolute episode>" when that's
+     * different), then keeps only releases of the requested episode.
+     */
+    async single(query, options = {}) {
+        log.info("single() called", {
+            titles: query.titles,
+            episode: query.episode,
+            absolute: query.absoluteEpisodeNumber,
+            resolution: query.resolution,
+        });
+        if (!query.titles?.length) return [];
 
-	/**
-	 * Single episode search.
-	 * Searches "<name> <episode>" (and "<name> <absolute episode>" when that's
-	 * different), then keeps only releases of the requested episode.
-	 */
-	async single (query, options = {}) {
-		log.info('single() called', { titles: query.titles, episode: query.episode, absolute: query.absoluteEpisodeNumber, resolution: query.resolution })
-		if (!query.titles?.length) return []
+        const names = baseTitles(query.titles);
+        const season = seasonToCheck(
+            query.titles,
+            query.episode,
+            query.absoluteEpisodeNumber,
+        );
+        const categories = getCategories(options);
 
-		const names = baseTitles(query.titles)
-		const season = seasonToCheck(query.titles, query.episode, query.absoluteEpisodeNumber)
-		const categories = getCategories(options)
+        // Which numbers to put in the search
+        const numbers = [];
+        if (query.episode != null) {
+            numbers.push(pad(query.episode));
+            const abs = query.absoluteEpisodeNumber;
+            if (abs != null && Number(abs) !== Number(query.episode))
+                numbers.push(pad(abs));
+        }
+        const searches = numbers.length
+            ? names.flatMap(name =>
+                  numbers.map(n => ({ terms: `${name} ${n}`, categories })),
+              )
+            : names.map(name => ({ terms: name, categories }));
 
-		// Which numbers to put in the search
-		const numbers = []
-		if (query.episode != null) {
-			numbers.push(pad(query.episode))
-			const abs = query.absoluteEpisodeNumber
-			if (abs != null && Number(abs) !== Number(query.episode)) numbers.push(pad(abs))
-		}
-		const searches = numbers.length
-			? names.flatMap(name => numbers.map(n => ({ terms: `${name} ${n}`, categories })))
-			: names.map(name => ({ terms: name, categories }))
+        const keep = rows => {
+            const kept = filterByResolution(rows, query.resolution || "").filter(r =>
+                titleNamesShow(r.title, names),
+            );
+            return query.episode != null
+                ? filterByEpisode(
+                      kept,
+                      query.episode,
+                      query.absoluteEpisodeNumber,
+                      season,
+                  )
+                : kept.filter(r => !isBatch(r) && seasonMatch(r, season) !== "no");
+        };
 
-		const keep = rows => {
-			const kept = filterByResolution(rows, query.resolution || '').filter(r => titleNamesShow(r.title, names))
-			return query.episode != null
-				? filterByEpisode(kept, query.episode, query.absoluteEpisodeNumber, season)
-				: kept.filter(r => !isBatch(r) && seasonMatch(r, season) !== 'no')
-		}
+        const rows = await searchAll(query, searches, keep);
+        // "medium": the episode was checked against the title. Never "high" —
+        // that is only for ID-based sources. Without an episode, it's a plain keyword hit.
+        const accuracy = query.episode != null ? "medium" : "low";
+        const results = rows.map(row => toResult(row, accuracy, undefined));
+        log.info("single() done", { count: results.length });
+        return results;
+    },
 
-		const rows = await searchAll(query, searches, keep)
-		// "medium": the episode was checked against the title. Never "high" —
-		// that is only for ID-based sources. Without an episode, it's a plain keyword hit.
-		const accuracy = query.episode != null ? 'medium' : 'low'
-		const results = rows.map(row => toResult(row, accuracy, undefined))
-		log.info('single() done', { count: results.length })
-		return results
-	},
+    /**
+     * Batch search — season packs only, never single episodes.
+     * Searches the show's names in the chosen categories, and again in the
+     * "Batch" category alone so older packs aren't pushed out of the
+     * 150-item limit by newer single episodes.
+     */
+    async batch(query, options = {}) {
+        log.info("batch() called", {
+            titles: query.titles,
+            episodeCount: query.episodeCount,
+        });
+        if (!query.titles?.length) return [];
 
-	/**
-	 * Batch search — season packs only, never single episodes.
-	 * Searches the show's names in the chosen categories, and again in the
-	 * "Batch" category alone so older packs aren't pushed out of the
-	 * 150-item limit by newer single episodes.
-	 */
-	async batch (query, options = {}) {
-		log.info('batch() called', { titles: query.titles, episodeCount: query.episodeCount })
-		if (!query.titles?.length) return []
+        const names = baseTitles(query.titles);
+        const season = seasonToCheck(query.titles);
+        const categories = getCategories(options);
 
-		const names = baseTitles(query.titles)
-		const season = seasonToCheck(query.titles)
-		const categories = getCategories(options)
+        const searches = names.map(name => ({ terms: name, categories }));
+        if (
+            categories.split(",").includes(BATCH_CATEGORY) &&
+            categories !== BATCH_CATEGORY
+        ) {
+            names.forEach(name =>
+                searches.push({ terms: name, categories: BATCH_CATEGORY }),
+            );
+        }
 
-		const searches = names.map(name => ({ terms: name, categories }))
-		if (categories.split(',').includes(BATCH_CATEGORY) && categories !== BATCH_CATEGORY) {
-			names.forEach(name => searches.push({ terms: name, categories: BATCH_CATEGORY }))
-		}
+        const keep = rows =>
+            filterBatchesBySeason(
+                filterByResolution(rows, query.resolution || ""),
+                season,
+            ).filter(r => titleNamesShow(r.title, names) && isBatch(r));
 
-		const keep = rows => filterBatchesBySeason(filterByResolution(rows, query.resolution || ''), season)
-			.filter(r => titleNamesShow(r.title, names) && isBatch(r))
+        const rows = await searchAll(query, searches, keep);
+        const results = rows.map(row => toResult(row, "low", "batch"));
+        log.info("batch() done", { count: results.length });
+        return results;
+    },
 
-		const rows = await searchAll(query, searches, keep)
-		const results = rows.map(row => toResult(row, 'low', 'batch'))
-		log.info('batch() done', { count: results.length })
-		return results
-	},
+    /**
+     * Movie search — searches the full titles, no episode or batch logic.
+     */
+    async movie(query, options = {}) {
+        log.info("movie() called", {
+            titles: query.titles,
+            resolution: query.resolution,
+        });
+        if (!query.titles?.length) return [];
 
-	/**
-	 * Movie search — searches the full titles, no episode or batch logic.
-	 */
-	async movie (query, options = {}) {
-		log.info('movie() called', { titles: query.titles, resolution: query.resolution })
-		if (!query.titles?.length) return []
+        const names = [
+            ...new Set(query.titles.slice(0, 3).filter(Boolean).map(cleanTitle)),
+        ];
+        const categories = getCategories(options);
+        const searches = names.map(name => ({ terms: name, categories }));
 
-		const names = [...new Set(query.titles.slice(0, 3).filter(Boolean).map(cleanTitle))]
-		const categories = getCategories(options)
-		const searches = names.map(name => ({ terms: name, categories }))
-
-		const keep = rows => filterByResolution(rows, query.resolution || '').filter(r => titleNamesShow(r.title, names))
-		const rows = await searchAll(query, searches, keep)
-		const results = rows.map(row => toResult(row, 'low', undefined))
-		log.info('movie() done', { count: results.length })
-		return results
-	},
-}
+        const keep = rows =>
+            filterByResolution(rows, query.resolution || "").filter(r =>
+                titleNamesShow(r.title, names),
+            );
+        const rows = await searchAll(query, searches, keep);
+        const results = rows.map(row => toResult(row, "low", undefined));
+        log.info("movie() done", { count: results.length });
+        return results;
+    },
+};

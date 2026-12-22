@@ -19,10 +19,12 @@
 
 <!-- ANIMATED TITLE (capsule-render): "color=" is the background, "fontColor=" is the title.
      Dark and light: Hayase red fading into Hayase cyan (the two halves of the logo), white title. -->
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://capsule-render.vercel.app/api?type=waving&height=220&color=0:FD0000%2C100:00FAFA&section=header&text=hayase-extension&fontSize=56&fontColor=FFFFFF&animation=fadeIn&fontAlignY=38"><source media="(prefers-color-scheme: light)" srcset="https://capsule-render.vercel.app/api?type=waving&height=220&color=0:FD0000%2C100:00FAFA&section=header&text=hayase-extension&fontSize=56&fontColor=FFFFFF&animation=fadeIn&fontAlignY=38"><img src="https://capsule-render.vercel.app/api?type=waving&height=220&color=0:FD0000%2C100:00FAFA&section=header&text=hayase-extension&fontSize=56&fontColor=FFFFFF&animation=fadeIn&fontAlignY=38" alt="hayase-extension" /></picture>
 
 <!-- ANIMATED SUBTITLE (readme-typing-svg): "lines=" holds the sentences separated by ";"
      (spaces are written as "+"). Dark: 00FAFA cyan. Light: C40D0D red (cyan is unreadable on white). -->
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=20&duration=3000&pause=1200&color=00FAFA&center=true&vCenter=true&width=640&height=40&lines=Torrent+sources+for+Hayase;English+subs+%C2%B7+English+dubs;Non-English+%C2%B7+CJK+fansubs;Nyaa+%C2%B7+SeaDex+%C2%B7+SubsPlease+%C2%B7+acg.rip+%26+more"><source media="(prefers-color-scheme: light)" srcset="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=20&duration=3000&pause=1200&color=C40D0D&center=true&vCenter=true&width=640&height=40&lines=Torrent+sources+for+Hayase;English+subs+%C2%B7+English+dubs;Non-English+%C2%B7+CJK+fansubs;Nyaa+%C2%B7+SeaDex+%C2%B7+SubsPlease+%C2%B7+acg.rip+%26+more"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=20&duration=3000&pause=1200&color=00FAFA&center=true&vCenter=true&width=640&height=40&lines=Torrent+sources+for+Hayase;English+subs+%C2%B7+English+dubs;Non-English+%C2%B7+CJK+fansubs;Nyaa+%C2%B7+SeaDex+%C2%B7+SubsPlease+%C2%B7+acg.rip+%26+more" alt="Torrent sources for Hayase: English subs, English dubs, non-English and CJK fansubs" /></picture>
 
 <br />
@@ -32,6 +34,7 @@
      Version uses Hayase red, Extensions uses Hayase cyan (shields picks dark text on cyan by itself). Sources turns green/red by itself, Stars is amber, License is green.
      Order: Version (static: bump the number in all three URLs), Extensions (live count from
      index.json), Sources (live check-sources.yml status), Stars (live), License (static). -->
+
 <a href="https://github.com/tanzim2000/hayase-extension/blob/main/index.json"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/version-2.1.0-FD0000?style=for-the-badge&labelColor=080808"><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/version-2.1.0-FD0000?style=for-the-badge&labelColor=E5E7EB"><img src="https://img.shields.io/badge/version-2.1.0-FD0000?style=for-the-badge&labelColor=080808" alt="Version" /></picture></a>
 <a href="https://github.com/tanzim2000/hayase-extension/blob/main/index.json"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftanzim2000%2Fhayase-extension%2Frefs%2Fheads%2Fmain%2Findex.json&query=%24.length&label=extensions&style=for-the-badge&color=00FAFA&labelColor=080808"><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftanzim2000%2Fhayase-extension%2Frefs%2Fheads%2Fmain%2Findex.json&query=%24.length&label=extensions&style=for-the-badge&color=00FAFA&labelColor=E5E7EB"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftanzim2000%2Fhayase-extension%2Frefs%2Fheads%2Fmain%2Findex.json&query=%24.length&label=extensions&style=for-the-badge&color=00FAFA&labelColor=080808" alt="Extensions" /></picture></a>
 <a href="https://github.com/tanzim2000/hayase-extension/actions/workflows/check-sources.yml"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/actions/workflow/status/tanzim2000/hayase-extension/check-sources.yml?style=for-the-badge&label=sources&labelColor=080808"><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/github/actions/workflow/status/tanzim2000/hayase-extension/check-sources.yml?style=for-the-badge&label=sources&labelColor=E5E7EB"><img src="https://img.shields.io/github/actions/workflow/status/tanzim2000/hayase-extension/check-sources.yml?style=for-the-badge&label=sources&labelColor=080808" alt="Sources status" /></picture></a>
@@ -40,6 +43,8 @@
 
 <br />
 <!-- ONE-LINE DESCRIPTION -->
+<b><i>This project is forked from <a href=https://github.com/tanzim2000/hayase-extension>this repository</a>, to include some changes not compatible with the existing code.</i></b>
+<br /> 
 A collection of torrent source extensions for <a href="https://github.com/hayase-app/hayase">Hayase</a>, covering English subs, English dubs, non-English languages, and CJK fansubs.
 
 </div><br />
@@ -67,10 +72,11 @@ A collection of torrent source extensions for <a href="https://github.com/hayase
 Add this repository URL to Hayase:
 
 ```
-https://raw.githubusercontent.com/tanzim2000/hayase-extension/refs/heads/main/index.json
+https://raw.githubusercontent.com/PASTUSEDBY/htest/refs/heads/main/index.json
 ```
 
 > [!TIP]
+>
 > 1. Open Hayase and go to **Settings → Extensions**
 > 2. Click **Add Repository** and paste the URL above
 > 3. All available extensions appear. Enable the ones you want.
@@ -91,20 +97,21 @@ https://raw.githubusercontent.com/tanzim2000/hayase-extension/refs/heads/main/in
 
 ### Torrent Sources
 
-| Source | Description | Media | Languages | Status |
-|---|---|---|---|---|
-| <img src="https://www.google.com/s2/favicons?domain=nyaa.si&sz=32" width="16" height="16" alt="" /> **Nyaa** | Main anime torrent tracker. Sub-focused English releases. | Sub | 🇺🇸 🇯🇵 | <img src="https://img.shields.io/badge/online-22C55E?style=flat-square" alt="online" /> |
-| <img src="https://www.google.com/s2/favicons?domain=nyaa.si&sz=32" width="16" height="16" alt="" /> **Nyaa (Dub)** | Same as Nyaa but searches for English-dubbed releases. | Dub | 🇺🇸 | <img src="https://img.shields.io/badge/online-22C55E?style=flat-square" alt="online" /> |
-| <img src="https://www.google.com/s2/favicons?domain=nyaa.si&sz=32" width="16" height="16" alt="" /> **Nyaa (Non-English)** | Nyaa's non-English category. Set your language keyword in options (e.g. `Arabic`, `Hindi`, `Bangla`). | Dub | 🇸🇦 🇪🇬 🇮🇳 🇧🇩 + more | <img src="https://img.shields.io/badge/online-22C55E?style=flat-square" alt="online" /> |
-| <img src="https://www.google.com/s2/favicons?domain=releases.moe&sz=32" width="16" height="16" alt="" /> **SeaDex** | Community-curated best and alt releases, matched by AniList ID. High accuracy. | Sub | 🇺🇸 🇯🇵 | <img src="https://img.shields.io/badge/online-22C55E?style=flat-square" alt="online" /> |
-| <img src="https://www.google.com/s2/favicons?domain=tokyotosho.info&sz=32" width="16" height="16" alt="" /> **Tokyo Toshokan** | One of the oldest anime indexes. Great for older and classic shows, and for batches. | Sub | 🇺🇸 🇯🇵 | <img src="https://img.shields.io/badge/online-22C55E?style=flat-square" alt="online" /> |
-| <img src="https://www.google.com/s2/favicons?domain=subsplease.org&sz=32" width="16" height="16" alt="" /> **SubsPlease** | Weekly simulcast releases from a trusted fansub group. Consistent, high quality. | Sub | 🇺🇸 | <img src="https://img.shields.io/badge/online-22C55E?style=flat-square" alt="online" /> |
-| <img src="https://www.google.com/s2/favicons?domain=acg.rip&sz=32" width="16" height="16" alt="" /> **acg.rip** | Chinese anime tracker. Great for CJK fansubs not found on Nyaa. | Sub | 🇨🇳 🇯🇵 | <img src="https://img.shields.io/badge/online-22C55E?style=flat-square" alt="online" /> |
-| <img src="https://www.google.com/s2/favicons?domain=anirena.com&sz=32" width="16" height="16" alt="" /> **AniRena** | Anime tracker that mirrors many Nyaa groups. Returns only the episode you asked for, with real seeders and info hashes. | Sub/Dub | 🇺🇸 🇯🇵 | <img src="https://img.shields.io/badge/online-22C55E?style=flat-square" alt="online" /> |
-| <img src="https://www.google.com/s2/favicons?domain=mikanani.me&sz=32" width="16" height="16" alt="" /> **Mikan** | Anime-only tracker for Chinese fansubs. Understands absolute episode numbers and Chinese season names. No seeder counts. | Sub | 🇨🇳 🇹🇼 🇯🇵 | <img src="https://img.shields.io/badge/online-22C55E?style=flat-square" alt="online" /> |
-| <img src="https://www.google.com/s2/favicons?domain=sukebei.nyaa.si&sz=32" width="16" height="16" alt="" /> **Sukebei** | Nyaa's adult content sister site. Hentai anime and doujinshi. | Sub | 🇺🇸 🇯🇵 | <img src="https://img.shields.io/badge/offline-FD0000?style=flat-square" alt="offline" /> |
+| Source                                                                                                                         | Description                                                                                                              | Media   | Languages          | Status                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ------- | ------------------ | ----------------------------------------------------------------------------------------- |
+| <img src="https://www.google.com/s2/favicons?domain=nyaa.si&sz=32" width="16" height="16" alt="" /> **Nyaa**                   | Main anime torrent tracker. Sub-focused English releases.                                                                | Sub     | 🇺🇸 🇯🇵              | <img src="https://img.shields.io/badge/online-22C55E?style=flat-square" alt="online" />   |
+| <img src="https://www.google.com/s2/favicons?domain=nyaa.si&sz=32" width="16" height="16" alt="" /> **Nyaa (Dub)**             | Same as Nyaa but searches for English-dubbed releases.                                                                   | Dub     | 🇺🇸                 | <img src="https://img.shields.io/badge/online-22C55E?style=flat-square" alt="online" />   |
+| <img src="https://www.google.com/s2/favicons?domain=nyaa.si&sz=32" width="16" height="16" alt="" /> **Nyaa (Non-English)**     | Nyaa's non-English category. Set your language keyword in options (e.g. `Arabic`, `Hindi`, `Bangla`).                    | Dub     | 🇸🇦 🇪🇬 🇮🇳 🇧🇩 + more | <img src="https://img.shields.io/badge/online-22C55E?style=flat-square" alt="online" />   |
+| <img src="https://www.google.com/s2/favicons?domain=releases.moe&sz=32" width="16" height="16" alt="" /> **SeaDex**            | Community-curated best and alt releases, matched by AniList ID. High accuracy.                                           | Sub     | 🇺🇸 🇯🇵              | <img src="https://img.shields.io/badge/online-22C55E?style=flat-square" alt="online" />   |
+| <img src="https://www.google.com/s2/favicons?domain=tokyotosho.info&sz=32" width="16" height="16" alt="" /> **Tokyo Toshokan** | One of the oldest anime indexes. Great for older and classic shows, and for batches.                                     | Sub     | 🇺🇸 🇯🇵              | <img src="https://img.shields.io/badge/online-22C55E?style=flat-square" alt="online" />   |
+| <img src="https://www.google.com/s2/favicons?domain=subsplease.org&sz=32" width="16" height="16" alt="" /> **SubsPlease**      | Weekly simulcast releases from a trusted fansub group. Consistent, high quality.                                         | Sub     | 🇺🇸                 | <img src="https://img.shields.io/badge/online-22C55E?style=flat-square" alt="online" />   |
+| <img src="https://www.google.com/s2/favicons?domain=acg.rip&sz=32" width="16" height="16" alt="" /> **acg.rip**                | Chinese anime tracker. Great for CJK fansubs not found on Nyaa.                                                          | Sub     | 🇨🇳 🇯🇵              | <img src="https://img.shields.io/badge/online-22C55E?style=flat-square" alt="online" />   |
+| <img src="https://www.google.com/s2/favicons?domain=anirena.com&sz=32" width="16" height="16" alt="" /> **AniRena**            | Anime tracker that mirrors many Nyaa groups. Returns only the episode you asked for, with real seeders and info hashes.  | Sub/Dub | 🇺🇸 🇯🇵              | <img src="https://img.shields.io/badge/online-22C55E?style=flat-square" alt="online" />   |
+| <img src="https://www.google.com/s2/favicons?domain=mikanani.me&sz=32" width="16" height="16" alt="" /> **Mikan**              | Anime-only tracker for Chinese fansubs. Understands absolute episode numbers and Chinese season names. No seeder counts. | Sub     | 🇨🇳 🇹🇼 🇯🇵           | <img src="https://img.shields.io/badge/online-22C55E?style=flat-square" alt="online" />   |
+| <img src="https://www.google.com/s2/favicons?domain=sukebei.nyaa.si&sz=32" width="16" height="16" alt="" /> **Sukebei**        | Nyaa's adult content sister site. Hentai anime and doujinshi.                                                            | Sub     | 🇺🇸 🇯🇵              | <img src="https://img.shields.io/badge/offline-FD0000?style=flat-square" alt="offline" /> |
+
 <div align="center">
-       
+
 > 🕐 Last checked: <!-- LAST_CHECKED -->December 21, 2026 at 14:58 UTC<!-- /LAST_CHECKED -->
 
 </div>
@@ -124,60 +131,60 @@ Some extensions have options you can change under **Settings → Extensions → 
 <details>
 <summary><b>Nyaa</b> &nbsp;·&nbsp; <code>domain</code> <code>filter</code></summary>
 
-| Option | Description | Default |
-|---|---|---|
+| Option   | Description                                                        | Default           |
+| -------- | ------------------------------------------------------------------ | ----------------- |
 | `domain` | Base URL. Change to a mirror if nyaa.si is blocked in your region. | `https://nyaa.si` |
-| `filter` | Quality filter. `0` = all, `1` = no remakes, `2` = trusted only. | `0` |
+| `filter` | Quality filter. `0` = all, `1` = no remakes, `2` = trusted only.   | `0`               |
 
 </details>
 
 <details>
 <summary><b>Nyaa (Dub)</b> &nbsp;·&nbsp; <code>domain</code> <code>filter</code> <code>keyword</code> <code>category</code></summary>
 
-| Option | Description | Default |
-|---|---|---|
-| `domain` | Base URL. Change to a mirror if nyaa.si is blocked in your region. | `https://nyaa.si` |
-| `filter` | Quality filter. `0` = all, `1` = no remakes, `2` = trusted only. | `0` |
-| `keyword` | Keyword appended to every search query. | `Dubbed` |
-| `category` | Nyaa category ID. Default is `1_2` (Anime - English Translated). | `1_2` |
+| Option     | Description                                                        | Default           |
+| ---------- | ------------------------------------------------------------------ | ----------------- |
+| `domain`   | Base URL. Change to a mirror if nyaa.si is blocked in your region. | `https://nyaa.si` |
+| `filter`   | Quality filter. `0` = all, `1` = no remakes, `2` = trusted only.   | `0`               |
+| `keyword`  | Keyword appended to every search query.                            | `Dubbed`          |
+| `category` | Nyaa category ID. Default is `1_2` (Anime - English Translated).   | `1_2`             |
 
 </details>
 
 <details>
 <summary><b>Nyaa (Non-English)</b> &nbsp;·&nbsp; <code>domain</code> <code>filter</code> <code>keyword</code> <code>category</code></summary>
 
-| Option | Description | Default |
-|---|---|---|
-| `domain` | Base URL. Change to a mirror if nyaa.si is blocked in your region. | `https://nyaa.si` |
-| `filter` | Quality filter. `0` = all, `1` = no remakes, `2` = trusted only. | `0` |
-| `keyword` | Language keyword appended to every search query. Set this to your language, e.g. `Arabic`, `Hindi`, `Bangla`. | *(empty)* |
-| `category` | Nyaa category ID. Default is `1_3` (Anime - Non-English Translated). | `1_3` |
+| Option     | Description                                                                                                   | Default           |
+| ---------- | ------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `domain`   | Base URL. Change to a mirror if nyaa.si is blocked in your region.                                            | `https://nyaa.si` |
+| `filter`   | Quality filter. `0` = all, `1` = no remakes, `2` = trusted only.                                              | `0`               |
+| `keyword`  | Language keyword appended to every search query. Set this to your language, e.g. `Arabic`, `Hindi`, `Bangla`. | _(empty)_         |
+| `category` | Nyaa category ID. Default is `1_3` (Anime - Non-English Translated).                                          | `1_3`             |
 
 </details>
 
 <details>
 <summary><b>Tokyo Toshokan</b> &nbsp;·&nbsp; <code>categories</code></summary>
 
-| Option | Description | Default |
-|---|---|---|
-| `categories` | Category numbers, comma-separated. `1` = Anime, `11` = Batch, `10` = Non-English, `7` = Raws, `12` = Hentai (Anime). | `1,11` |
+| Option       | Description                                                                                                          | Default |
+| ------------ | -------------------------------------------------------------------------------------------------------------------- | ------- |
+| `categories` | Category numbers, comma-separated. `1` = Anime, `11` = Batch, `10` = Non-English, `7` = Raws, `12` = Hentai (Anime). | `1,11`  |
 
 </details>
 
 <details>
 <summary><b>SubsPlease</b> &nbsp;·&nbsp; <code>resolution</code></summary>
 
-| Option | Description | Default |
-|---|---|---|
-| `resolution` | Preferred resolution: `480`, `720`, or `1080`. Leave empty to use Hayase's setting. | `1080` |
+| Option       | Description                                                                         | Default |
+| ------------ | ----------------------------------------------------------------------------------- | ------- |
+| `resolution` | Preferred resolution: `480`, `720`, or `1080`. Leave empty to use Hayase's setting. | `1080`  |
 
 </details>
 
 <details>
 <summary><b>acg.rip</b> &nbsp;·&nbsp; <code>domain</code></summary>
 
-| Option | Description | Default |
-|---|---|---|
+| Option   | Description                                       | Default           |
+| -------- | ------------------------------------------------- | ----------------- |
 | `domain` | Base URL. Override only if acg.rip moves domains. | `https://acg.rip` |
 
 </details>
@@ -185,19 +192,19 @@ Some extensions have options you can change under **Settings → Extensions → 
 <details>
 <summary><b>AniRena</b> &nbsp;·&nbsp; <code>domain</code> <code>category</code> <code>subcategory</code></summary>
 
-| Option | Description | Default |
-|---|---|---|
-| `domain` | Base URL. Override only if AniRena moves domains. | `https://www.anirena.com` |
-| `category` | AniRena category. `anime` = Anime. Leave empty to search every category. | `anime` |
-| `subcategory` | Anime sub-category. `sub-audio` = Subtitle(s) and/or Audio(s), `raw` = RAW, empty = all anime. | `sub-audio` |
+| Option        | Description                                                                                    | Default                   |
+| ------------- | ---------------------------------------------------------------------------------------------- | ------------------------- |
+| `domain`      | Base URL. Override only if AniRena moves domains.                                              | `https://www.anirena.com` |
+| `category`    | AniRena category. `anime` = Anime. Leave empty to search every category.                       | `anime`                   |
+| `subcategory` | Anime sub-category. `sub-audio` = Subtitle(s) and/or Audio(s), `raw` = RAW, empty = all anime. | `sub-audio`               |
 
 </details>
 
 <details>
 <summary><b>Mikan</b> &nbsp;·&nbsp; <code>domain</code></summary>
 
-| Option | Description | Default |
-|---|---|---|
+| Option   | Description                                     | Default               |
+| -------- | ----------------------------------------------- | --------------------- |
 | `domain` | Base URL. Override only if Mikan moves domains. | `https://mikanani.me` |
 
 </details>
@@ -205,12 +212,12 @@ Some extensions have options you can change under **Settings → Extensions → 
 <details>
 <summary><b>Sukebei</b> &nbsp;·&nbsp; <code>domain</code> <code>domains</code> <code>category</code> <code>filter</code></summary>
 
-| Option | Description | Default |
-|---|---|---|
-| `domain` | Sukebei base URL. Tried first. Leave as-is unless the official site is blocked for you. | `https://sukebei.nyaa.si` |
-| `domains` | Optional fallback mirrors, comma-separated. Tried in order if `domain` doesn't respond. | *(empty)* |
-| `category` | Category: `1_1` = Hentai, `2_2` = Real Life Videos, `0_0` = All. | `1_1` |
-| `filter` | Quality filter. `0` = all, `1` = no remakes, `2` = trusted only. | `0` |
+| Option     | Description                                                                             | Default                   |
+| ---------- | --------------------------------------------------------------------------------------- | ------------------------- |
+| `domain`   | Sukebei base URL. Tried first. Leave as-is unless the official site is blocked for you. | `https://sukebei.nyaa.si` |
+| `domains`  | Optional fallback mirrors, comma-separated. Tried in order if `domain` doesn't respond. | _(empty)_                 |
+| `category` | Category: `1_1` = Hentai, `2_2` = Real Life Videos, `0_0` = All.                        | `1_1`                     |
+| `filter`   | Quality filter. `0` = all, `1` = no remakes, `2` = trusted only.                        | `0`                       |
 
 </details>
 

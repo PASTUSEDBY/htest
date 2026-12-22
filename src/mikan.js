@@ -36,34 +36,45 @@
 // ─── Debug ────────────────────────────────────────────────────────────────────
 // Set to true to enable detailed logging in Hayase's DevTools console (Ctrl+Shift+I)
 // Set back to false before publishing
-const DEBUG_MODE = false
+const DEBUG_MODE = false;
 
 const log = {
-	_fmt (level, msg, data) {
-		if (!DEBUG_MODE) return
-		const ts = new Date().toISOString()
-		const prefix = `[Mikan][${ts}][${level}]`
-		const fn = level === 'ERROR' ? 'error' : level === 'WARN' ? 'warn' : 'log'
-		data !== undefined ? console[fn](prefix, msg, data) : console[fn](prefix, msg)
-	},
-	info:  (msg, data) => log._fmt('INFO',  msg, data),
-	warn:  (msg, data) => log._fmt('WARN',  msg, data),
-	error: (msg, data) => log._fmt('ERROR', msg, data),
-	debug: (msg, data) => log._fmt('DEBUG', msg, data),
-}
+    _fmt(level, msg, data) {
+        if (!DEBUG_MODE) return;
+        const ts = new Date().toISOString();
+        const prefix = `[Mikan][${ts}][${level}]`;
+        const fn = level === "ERROR" ? "error" : level === "WARN" ? "warn" : "log";
+        data !== undefined ? console[fn](prefix, msg, data) : console[fn](prefix, msg);
+    },
+    info: (msg, data) => log._fmt("INFO", msg, data),
+    warn: (msg, data) => log._fmt("WARN", msg, data),
+    error: (msg, data) => log._fmt("ERROR", msg, data),
+    debug: (msg, data) => log._fmt("DEBUG", msg, data),
+};
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Default value — can be overridden via Hayase extension options
-const DEFAULT_DOMAIN = 'https://mikanani.me'
+const DEFAULT_DOMAIN = "https://mikanani.me";
 
 // Fetch timeout in ms
-const TIMEOUT_MS = 15000
+const TIMEOUT_MS = 15000;
 
 // Max retries on network failure
-const MAX_RETRIES = 2
+const MAX_RETRIES = 2;
 
 // Chinese numerals used in season names like "第二季" (season 2)
-const CHINESE_NUMBERS = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 }
+const CHINESE_NUMBERS = {
+    一: 1,
+    二: 2,
+    三: 3,
+    四: 4,
+    五: 5,
+    六: 6,
+    七: 7,
+    八: 8,
+    九: 9,
+    十: 10,
+};
 
 // ─── Small text helpers ──────────────────────────────────────────────────────
 
@@ -73,17 +84,17 @@ const CHINESE_NUMBERS = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7
  * @param {string} text
  * @returns {string}
  */
-function decodeEntities (text) {
-	return text
-		.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-		.replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-		.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-		.replace(/&quot;/g, '"')
-		.replace(/&apos;/g, "'")
-		.replace(/&lt;/g, '<')
-		.replace(/&gt;/g, '>')
-		.replace(/&amp;/g, '&')  // last, so "&amp;lt;" becomes "&lt;" and not "<"
-		.trim()
+function decodeEntities(text) {
+    return text
+        .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+        .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+        .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+        .replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&amp;/g, "&") // last, so "&amp;lt;" becomes "&lt;" and not "<"
+        .trim();
 }
 
 /**
@@ -92,9 +103,9 @@ function decodeEntities (text) {
  * @param {string} tag
  * @returns {string}
  */
-function pickTag (item, tag) {
-	const m = item.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tag}>`, 'i'))
-	return m ? decodeEntities(m[1]) : ''
+function pickTag(item, tag) {
+    const m = item.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tag}>`, "i"));
+    return m ? decodeEntities(m[1]) : "";
 }
 
 /**
@@ -103,12 +114,13 @@ function pickTag (item, tag) {
  * @param {string} text
  * @returns {number | null}
  */
-function toNumber (text) {
-	if (/^\d+$/.test(text)) return Number(text)
-	if (text === '十') return 10
-	if (text.length === 2 && text[0] === '十') return 10 + (CHINESE_NUMBERS[text[1]] ?? NaN)
-	if (text.length === 1) return CHINESE_NUMBERS[text] ?? null
-	return null
+function toNumber(text) {
+    if (/^\d+$/.test(text)) return Number(text);
+    if (text === "十") return 10;
+    if (text.length === 2 && text[0] === "十")
+        return 10 + (CHINESE_NUMBERS[text[1]] ?? NaN);
+    if (text.length === 1) return CHINESE_NUMBERS[text] ?? null;
+    return null;
 }
 
 /**
@@ -119,12 +131,12 @@ function toNumber (text) {
  * @param {string} raw
  * @returns {Date}
  */
-function parseMikanDate (raw) {
-	const m = raw.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(\.\d+)?/)
-	if (!m) return new Date(0)
-	const ms = m[2] ? m[2].slice(0, 4) : ''
-	const date = new Date(`${m[1]}${ms}+08:00`)
-	return Number.isFinite(date.getTime()) ? date : new Date(0)
+function parseMikanDate(raw) {
+    const m = raw.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(\.\d+)?/);
+    if (!m) return new Date(0);
+    const ms = m[2] ? m[2].slice(0, 4) : "";
+    const date = new Date(`${m[1]}${ms}+08:00`);
+    return Number.isFinite(date.getTime()) ? date : new Date(0);
 }
 
 // ─── Episode, batch and season checks ────────────────────────────────────────
@@ -147,19 +159,19 @@ function parseMikanDate (raw) {
  * @param {number} episode
  * @returns {boolean}
  */
-function titleMatchesEpisode (title, episode) {
-	// Strip leading zeros: "07" and 7 both become "7", then we allow any zeros back in
-	const n = String(Number(episode))
-	const patterns = [
-		`S\\d{1,2}E0*${n}(?!\\d)`,                         // S02E07
-		`(?<![A-Za-z])[Ee][Pp]?\\s?0*${n}(?!\\d)`,         // E07, EP07, Ep 7
-		`Episode\\s*0*${n}(?!\\d)`,                         // Episode 7
-		`[-–]\\s*0*${n}(?:v\\d+)?(?!\\d)(?!\\s?[pP]\\b)`,  // - 07, - 07v2 (but not "- 1080p")
-		`\\[0*${n}(?:v\\d+)?(?:\\s*END)?\\]`,               // [07], [07v2], [10 END]
-		`【0*${n}(?:v\\d+)?】`,                              // 【07】
-		`第0*${n}[话話集]`,                                  // 第7话
-	]
-	return patterns.some(p => new RegExp(p, 'i').test(title))
+function titleMatchesEpisode(title, episode) {
+    // Strip leading zeros: "07" and 7 both become "7", then we allow any zeros back in
+    const n = String(Number(episode));
+    const patterns = [
+        `S\\d{1,2}E0*${n}(?!\\d)`, // S02E07
+        `(?<![A-Za-z])[Ee][Pp]?\\s?0*${n}(?!\\d)`, // E07, EP07, Ep 7
+        `Episode\\s*0*${n}(?!\\d)`, // Episode 7
+        `[-–]\\s*0*${n}(?:v\\d+)?(?!\\d)(?!\\s?[pP]\\b)`, // - 07, - 07v2 (but not "- 1080p")
+        `\\[0*${n}(?:v\\d+)?(?:\\s*END)?\\]`, // [07], [07v2], [10 END]
+        `【0*${n}(?:v\\d+)?】`, // 【07】
+        `第0*${n}[话話集]`, // 第7话
+    ];
+    return patterns.some(p => new RegExp(p, "i").test(title));
 }
 
 /**
@@ -175,34 +187,36 @@ function titleMatchesEpisode (title, episode) {
  * @param {string} title
  * @returns {boolean}
  */
-function looksLikeBatch (title) {
-	// Remove things that look like numbers but aren't episodes: resolutions
-	// ("1080p", "1920x1080"), codecs ("x265"), and counters like "100-nin"
-	const t = title
-		.replace(/\b\d{3,4}[pP]\b/g, ' ')
-		.replace(/\b\d{3,4}\s*[xX×]\s*\d{3,4}\b/g, ' ')
-		.replace(/\b[xh]\.?26[45]\b/gi, ' ')
-		.replace(/\b\d{1,3}-nin\b/gi, ' ')
+function looksLikeBatch(title) {
+    // Remove things that look like numbers but aren't episodes: resolutions
+    // ("1080p", "1920x1080"), codecs ("x265"), and counters like "100-nin"
+    const t = title
+        .replace(/\b\d{3,4}[pP]\b/g, " ")
+        .replace(/\b\d{3,4}\s*[xX×]\s*\d{3,4}\b/g, " ")
+        .replace(/\b[xh]\.?26[45]\b/gi, " ")
+        .replace(/\b\d{1,3}-nin\b/gi, " ");
 
-	// 1. Episode range: "01-12", "01 ~ 12", "S03E01-E12", "第29-38话"
-	if (/(?:\b|第)\d{1,3}\s*[-~]\s*E?\d{1,3}\b/i.test(t)) return true
+    // 1. Episode range: "01-12", "01 ~ 12", "S03E01-E12", "第29-38话"
+    if (/(?:\b|第)\d{1,3}\s*[-~]\s*E?\d{1,3}\b/i.test(t)) return true;
 
-	// 2. Explicit words
-	if (/\b(batch|complete)\b|全集|合集/i.test(t)) return true
+    // 2. Explicit words
+    if (/\b(batch|complete)\b|全集|合集/i.test(t)) return true;
 
-	// 3. A single-episode marker means this is one episode
-	const singleEpisode = [
-		/S\d{1,2}E\d{1,4}/i,                         // S02E07
-		/(?<![A-Za-z])EP?\s?\d{1,4}\b/i,             // E07, EP07, Ep 7
-		/\s[-–]\s\d{1,4}(?:v\d+)?(?=[\s[(.]|$)/,     // " - 07", " - 07v2"
-		/\[\d{1,4}(?:v\d+)?(?:\s*END)?\]/i,          // [07], [10 END]
-		/【\d{1,4}(?:v\d+)?】/,                       // 【07】
-		/第\d+[话話集]/,                              // 第7话
-	]
-	if (singleEpisode.some(p => p.test(t))) return false
+    // 3. A single-episode marker means this is one episode
+    const singleEpisode = [
+        /S\d{1,2}E\d{1,4}/i, // S02E07
+        /(?<![A-Za-z])EP?\s?\d{1,4}\b/i, // E07, EP07, Ep 7
+        /\s[-–]\s\d{1,4}(?:v\d+)?(?=[\s[(.]|$)/, // " - 07", " - 07v2"
+        /\[\d{1,4}(?:v\d+)?(?:\s*END)?\]/i, // [07], [10 END]
+        /【\d{1,4}(?:v\d+)?】/, // 【07】
+        /第\d+[话話集]/, // 第7话
+    ];
+    if (singleEpisode.some(p => p.test(t))) return false;
 
-	// 4. A season with no episode, or a volume
-	return /\bS\d{1,2}\b|\bSeason\s*\d{1,2}\b|\b\d{1,2}(?:st|nd|rd|th)\s+Season\b|第\s*[\d一二三四五六七八九十]+\s*[季期]|\bvol\.?\s*\d/i.test(t)
+    // 4. A season with no episode, or a volume
+    return /\bS\d{1,2}\b|\bSeason\s*\d{1,2}\b|\b\d{1,2}(?:st|nd|rd|th)\s+Season\b|第\s*[\d一二三四五六七八九十]+\s*[季期]|\bvol\.?\s*\d/i.test(
+        t,
+    );
 }
 
 /**
@@ -215,19 +229,19 @@ function looksLikeBatch (title) {
  * @param {string} title
  * @returns {number | null}
  */
-function seasonOf (title) {
-	const latin = [
-		/\bS(\d{1,2})E\d/i,                         // S02E07
-		/\bS(\d{1,2})\b/i,                          // S2, S02
-		/\b(\d{1,2})(?:st|nd|rd|th)\s+Season\b/i,   // 2nd Season
-		/\bSeason\s*(\d{1,2})\b/i,                  // Season 2
-	]
-	for (const p of latin) {
-		const m = title.match(p)
-		if (m) return Number(m[1])
-	}
-	const cjk = title.match(/第\s*([\d一二三四五六七八九十]+)\s*[季期]/)  // 第二季, 第2期
-	return cjk ? toNumber(cjk[1]) : null
+function seasonOf(title) {
+    const latin = [
+        /\bS(\d{1,2})E\d/i, // S02E07
+        /\bS(\d{1,2})\b/i, // S2, S02
+        /\b(\d{1,2})(?:st|nd|rd|th)\s+Season\b/i, // 2nd Season
+        /\bSeason\s*(\d{1,2})\b/i, // Season 2
+    ];
+    for (const p of latin) {
+        const m = title.match(p);
+        if (m) return Number(m[1]);
+    }
+    const cjk = title.match(/第\s*([\d一二三四五六七八九十]+)\s*[季期]/); // 第二季, 第2期
+    return cjk ? toNumber(cjk[1]) : null;
 }
 
 /**
@@ -237,15 +251,15 @@ function seasonOf (title) {
  * @param {string} title
  * @returns {string}
  */
-function stripSeason (title) {
-	return title
-		.replace(/\b\d{1,2}(?:st|nd|rd|th)\s+Season\b/gi, ' ')
-		.replace(/\bSeason\s*\d{1,2}\b/gi, ' ')
-		.replace(/\bPart\s*\d{1,2}\b/gi, ' ')
-		.replace(/\bS\d{1,2}\b/g, ' ')
-		.replace(/第\s*[\d一二三四五六七八九十]+\s*[季期]/g, ' ')
-		.replace(/\s+/g, ' ')
-		.trim()
+function stripSeason(title) {
+    return title
+        .replace(/\b\d{1,2}(?:st|nd|rd|th)\s+Season\b/gi, " ")
+        .replace(/\bSeason\s*\d{1,2}\b/gi, " ")
+        .replace(/\bPart\s*\d{1,2}\b/gi, " ")
+        .replace(/\bS\d{1,2}\b/g, " ")
+        .replace(/第\s*[\d一二三四五六七八九十]+\s*[季期]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
 }
 
 /**
@@ -254,11 +268,11 @@ function stripSeason (title) {
  * @param {string} title
  * @returns {string}
  */
-function cleanTitle (title) {
-	return title
-		.replace(/[<>",]/g, ' ')
-		.replace(/\s+/g, ' ')
-		.trim()
+function cleanTitle(title) {
+    return title
+        .replace(/[<>",]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
 }
 
 /**
@@ -266,12 +280,12 @@ function cleanTitle (title) {
  * @param {string[]} titles
  * @returns {number | null}
  */
-function wantedSeasonOf (titles) {
-	for (const t of titles || []) {
-		const s = t ? seasonOf(t) : null
-		if (s != null) return s
-	}
-	return null
+function wantedSeasonOf(titles) {
+    for (const t of titles || []) {
+        const s = t ? seasonOf(t) : null;
+        if (s != null) return s;
+    }
+    return null;
 }
 
 /**
@@ -284,21 +298,21 @@ function wantedSeasonOf (titles) {
  * @param {string[]} titles  — query.titles from Hayase
  * @returns {{ full: string[], fallback: string[] }}
  */
-function buildTerms (titles) {
-	const seen = new Set()
-	const full = []
-	const fallback = []
-	const add = (list, term) => {
-		const key = term.toLowerCase()
-		if (term && !seen.has(key)) {
-			seen.add(key)
-			list.push(term)
-		}
-	}
-	const usable = titles.slice(0, 3).filter(Boolean)
-	usable.forEach(t => add(full, cleanTitle(t)))
-	usable.forEach(t => add(fallback, cleanTitle(stripSeason(t))))
-	return { full, fallback }
+function buildTerms(titles) {
+    const seen = new Set();
+    const full = [];
+    const fallback = [];
+    const add = (list, term) => {
+        const key = term.toLowerCase();
+        if (term && !seen.has(key)) {
+            seen.add(key);
+            list.push(term);
+        }
+    };
+    const usable = titles.slice(0, 3).filter(Boolean);
+    usable.forEach(t => add(full, cleanTitle(t)));
+    usable.forEach(t => add(fallback, cleanTitle(stripSeason(t))));
+    return { full, fallback };
 }
 
 // ─── Network ─────────────────────────────────────────────────────────────────
@@ -312,35 +326,44 @@ function buildTerms (titles) {
  * @param {number} [retries]
  * @returns {Promise<Response>}
  */
-async function fetchWithRetry (fetchFn, url, retries = MAX_RETRIES) {
-	for (let attempt = 0; attempt <= retries; attempt++) {
-		const controller = new AbortController()
-		const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
-		log.info(`Fetch attempt ${attempt + 1}/${retries + 1}`, { url })
-		try {
-			const res = await fetchFn(url, {
-				signal: controller.signal,
-				headers: { Accept: 'application/rss+xml, application/xml, text/xml' },
-			})
-			clearTimeout(timer)
-			if (!res.ok) throw new Error(`Mikan returned HTTP ${res.status}. The site may be down or blocked in your region.`)
-			log.info('Fetch OK', { status: res.status, url })
-			return res
-		} catch (err) {
-			clearTimeout(timer)
-			log.warn(`Fetch failed (attempt ${attempt + 1})`, { url, error: err.message })
-			if (attempt === retries) {
-				// Throw user-friendly error on final failure
-				if (err.name === 'AbortError') throw new Error(`Mikan request timed out after ${TIMEOUT_MS / 1000}s. The site may be slow or blocked.`)
-				if (err.message.startsWith('Mikan')) throw err
-				throw new Error(`Could not reach Mikan: ${err.message}`)
-			}
-			// Backoff: 500ms, 1000ms
-			const delay = 500 * (attempt + 1)
-			log.debug(`Retrying in ${delay}ms...`)
-			await new Promise(r => setTimeout(r, delay))
-		}
-	}
+async function fetchWithRetry(fetchFn, url, retries = MAX_RETRIES) {
+    for (let attempt = 0; attempt <= retries; attempt++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+        log.info(`Fetch attempt ${attempt + 1}/${retries + 1}`, { url });
+        try {
+            const res = await fetchFn(url, {
+                signal: controller.signal,
+                headers: { Accept: "application/rss+xml, application/xml, text/xml" },
+            });
+            clearTimeout(timer);
+            if (!res.ok)
+                throw new Error(
+                    `Mikan returned HTTP ${res.status}. The site may be down or blocked in your region.`,
+                );
+            log.info("Fetch OK", { status: res.status, url });
+            return res;
+        } catch (err) {
+            clearTimeout(timer);
+            log.warn(`Fetch failed (attempt ${attempt + 1})`, {
+                url,
+                error: err.message,
+            });
+            if (attempt === retries) {
+                // Throw user-friendly error on final failure
+                if (err.name === "AbortError")
+                    throw new Error(
+                        `Mikan request timed out after ${TIMEOUT_MS / 1000}s. The site may be slow or blocked.`,
+                    );
+                if (err.message.startsWith("Mikan")) throw err;
+                throw new Error(`Could not reach Mikan: ${err.message}`);
+            }
+            // Backoff: 500ms, 1000ms
+            const delay = 500 * (attempt + 1);
+            log.debug(`Retrying in ${delay}ms...`);
+            await new Promise(r => setTimeout(r, delay));
+        }
+    }
 }
 
 /**
@@ -348,8 +371,8 @@ async function fetchWithRetry (fetchFn, url, retries = MAX_RETRIES) {
  * @param {object} options
  * @returns {string}
  */
-function getDomain (options = {}) {
-	return (options.domain?.trim() || DEFAULT_DOMAIN).replace(/\/+$/, '')
+function getDomain(options = {}) {
+    return (options.domain?.trim() || DEFAULT_DOMAIN).replace(/\/+$/, "");
 }
 
 /**
@@ -359,8 +382,8 @@ function getDomain (options = {}) {
  * @param {string} term
  * @returns {string}
  */
-function buildSearchURL (domain, term) {
-	return `${domain}/RSS/Search?searchstr=${encodeURIComponent(term)}`
+function buildSearchURL(domain, term) {
+    return `${domain}/RSS/Search?searchstr=${encodeURIComponent(term)}`;
 }
 
 // ─── Parsing the RSS feed ────────────────────────────────────────────────────
@@ -371,41 +394,43 @@ function buildSearchURL (domain, term) {
  * @param {string} xml
  * @returns {{ hash: string, title: string, torrentUrl: string, size: number, date: Date }[]}
  */
-function parseRSS (xml) {
-	if (!xml.includes('<rss')) {
-		throw new Error('Mikan returned a non-RSS response. The site may have changed or be blocking requests.')
-	}
+function parseRSS(xml) {
+    if (!xml.includes("<rss")) {
+        throw new Error(
+            "Mikan returned a non-RSS response. The site may have changed or be blocking requests.",
+        );
+    }
 
-	const rows = []
-	const itemRe = /<item>([\s\S]*?)<\/item>/g
-	let m
-	while ((m = itemRe.exec(xml)) !== null) {
-		const item = m[1]
+    const rows = [];
+    const itemRe = /<item>([\s\S]*?)<\/item>/g;
+    let m;
+    while ((m = itemRe.exec(xml)) !== null) {
+        const item = m[1];
 
-		const title = pickTag(item, 'title')
-		if (!title) continue
+        const title = pickTag(item, "title");
+        if (!title) continue;
 
-		// The info hash is the last part of the episode link:
-		//   https://mikanani.me/Home/Episode/<40-character hash>
-		const hashMatch = pickTag(item, 'link').match(/Episode\/([0-9a-f]{40})/i)
-		if (!hashMatch) {
-			log.warn('Skipped item (no info hash in link)', { title })
-			continue
-		}
+        // The info hash is the last part of the episode link:
+        //   https://mikanani.me/Home/Episode/<40-character hash>
+        const hashMatch = pickTag(item, "link").match(/Episode\/([0-9a-f]{40})/i);
+        if (!hashMatch) {
+            log.warn("Skipped item (no info hash in link)", { title });
+            continue;
+        }
 
-		const enclosure = item.match(/<enclosure\b[^>]*\burl="([^"]+)"/i)
+        const enclosure = item.match(/<enclosure\b[^>]*\burl="([^"]+)"/i);
 
-		rows.push({
-			hash:       hashMatch[1].toLowerCase(),
-			title,
-			torrentUrl: enclosure ? decodeEntities(enclosure[1]) : '',
-			size:       Number(pickTag(item, 'contentLength')) || 0,
-			date:       parseMikanDate(pickTag(item, 'pubDate')),
-		})
-	}
+        rows.push({
+            hash: hashMatch[1].toLowerCase(),
+            title,
+            torrentUrl: enclosure ? decodeEntities(enclosure[1]) : "",
+            size: Number(pickTag(item, "contentLength")) || 0,
+            date: parseMikanDate(pickTag(item, "pubDate")),
+        });
+    }
 
-	log.info('parseRSS complete', { rows: rows.length })
-	return rows
+    log.info("parseRSS complete", { rows: rows.length });
+    return rows;
 }
 
 // ─── Filters ─────────────────────────────────────────────────────────────────
@@ -416,10 +441,11 @@ function parseRSS (xml) {
  * @param {string} title
  * @returns {string | null}  — e.g. '1080', or null if not stated
  */
-function resolutionOf (title) {
-	const m = title.match(/\b(2160|1080|720|540|480)[pP]\b/) ||
-		title.match(/\b\d{3,4}\s*[xX×]\s*(2160|1080|720|540|480)\b/)
-	return m ? m[1] : null
+function resolutionOf(title) {
+    const m =
+        title.match(/\b(2160|1080|720|540|480)[pP]\b/) ||
+        title.match(/\b\d{3,4}\s*[xX×]\s*(2160|1080|720|540|480)\b/);
+    return m ? m[1] : null;
 }
 
 /**
@@ -429,12 +455,12 @@ function resolutionOf (title) {
  * @param {string} resolution  — e.g. '1080', '720', '' (empty = no preference)
  * @returns {object[]}
  */
-function filterByResolution (rows, resolution) {
-	if (!resolution) return rows
-	return rows.filter(r => {
-		const found = resolutionOf(r.title)
-		return !found || found === String(resolution)
-	})
+function filterByResolution(rows, resolution) {
+    if (!resolution) return rows;
+    return rows.filter(r => {
+        const found = resolutionOf(r.title);
+        return !found || found === String(resolution);
+    });
 }
 
 /**
@@ -447,11 +473,11 @@ function filterByResolution (rows, resolution) {
  * @param {number | null} wantedSeason
  * @returns {'yes' | 'no' | 'unknown'}
  */
-function seasonMatch (row, wantedSeason) {
-	if (wantedSeason == null) return 'yes'
-	const s = seasonOf(row.title)
-	if (s == null) return 'unknown'
-	return s === wantedSeason ? 'yes' : 'no'
+function seasonMatch(row, wantedSeason) {
+    if (wantedSeason == null) return "yes";
+    const s = seasonOf(row.title);
+    if (s == null) return "unknown";
+    return s === wantedSeason ? "yes" : "no";
 }
 
 /**
@@ -465,13 +491,13 @@ function seasonMatch (row, wantedSeason) {
  * @param {number | null} wantedSeason
  * @returns {object[]}
  */
-function filterBatchesBySeason (rows, wantedSeason) {
-	return rows.filter(r => {
-		const match = seasonMatch(r, wantedSeason)
-		if (match === 'no') return false
-		if (match === 'unknown') return !(wantedSeason > 1)
-		return true
-	})
+function filterBatchesBySeason(rows, wantedSeason) {
+    return rows.filter(r => {
+        const match = seasonMatch(r, wantedSeason);
+        if (match === "no") return false;
+        if (match === "unknown") return !(wantedSeason > 1);
+        return true;
+    });
 }
 
 /**
@@ -491,17 +517,18 @@ function filterBatchesBySeason (rows, wantedSeason) {
  * @param {number | null} wantedSeason
  * @returns {object[]}
  */
-function filterByEpisode (rows, episode, absoluteEpisode, wantedSeason) {
-	const hasAbsolute = absoluteEpisode != null && Number(absoluteEpisode) !== Number(episode)
-	return rows.filter(r => {
-		if (looksLikeBatch(r.title)) return false
-		const match = seasonMatch(r, wantedSeason)
-		if (match === 'no') return false
-		const byEpisode  = titleMatchesEpisode(r.title, episode)
-		const byAbsolute = hasAbsolute && titleMatchesEpisode(r.title, absoluteEpisode)
-		if (match === 'unknown' && wantedSeason > 1) return byAbsolute
-		return byEpisode || byAbsolute
-	})
+function filterByEpisode(rows, episode, absoluteEpisode, wantedSeason) {
+    const hasAbsolute =
+        absoluteEpisode != null && Number(absoluteEpisode) !== Number(episode);
+    return rows.filter(r => {
+        if (looksLikeBatch(r.title)) return false;
+        const match = seasonMatch(r, wantedSeason);
+        if (match === "no") return false;
+        const byEpisode = titleMatchesEpisode(r.title, episode);
+        const byAbsolute = hasAbsolute && titleMatchesEpisode(r.title, absoluteEpisode);
+        if (match === "unknown" && wantedSeason > 1) return byAbsolute;
+        return byEpisode || byAbsolute;
+    });
 }
 
 /**
@@ -512,10 +539,10 @@ function filterByEpisode (rows, episode, absoluteEpisode, wantedSeason) {
  * @param {string[]} exclusions
  * @returns {object[]}
  */
-function applyExclusions (rows, exclusions) {
-	if (!exclusions?.length) return rows
-	const lower = exclusions.map(e => e.toLowerCase())
-	return rows.filter(r => !lower.some(ex => r.title.toLowerCase().includes(ex)))
+function applyExclusions(rows, exclusions) {
+    if (!exclusions?.length) return rows;
+    const lower = exclusions.map(e => e.toLowerCase());
+    return rows.filter(r => !lower.some(ex => r.title.toLowerCase().includes(ex)));
 }
 
 // ─── Building results ────────────────────────────────────────────────────────
@@ -533,20 +560,22 @@ function applyExclusions (rows, exclusions) {
  * @param {'batch' | undefined} type
  * @returns {object}
  */
-function toResult (row, accuracy, type) {
-	const result = {
-		title:     row.title,
-		link:      row.torrentUrl || `magnet:?xt=urn:btih:${row.hash}&dn=${encodeURIComponent(row.title)}`,
-		hash:      row.hash,
-		seeders:   0,
-		leechers:  0,
-		downloads: 0,
-		size:      row.size,
-		date:      row.date,
-		accuracy,
-	}
-	if (type) result.type = type
-	return result
+function toResult(row, accuracy, type) {
+    const result = {
+        title: row.title,
+        link:
+            row.torrentUrl ||
+            `magnet:?xt=urn:btih:${row.hash}&dn=${encodeURIComponent(row.title)}`,
+        hash: row.hash,
+        seeders: 0,
+        leechers: 0,
+        downloads: 0,
+        size: row.size,
+        date: row.date,
+        accuracy,
+    };
+    if (type) result.type = type;
+    return result;
 }
 
 // ─── Search flow ─────────────────────────────────────────────────────────────
@@ -563,31 +592,35 @@ function toResult (row, accuracy, type) {
  * @param {(rows: object[]) => object[]} keep
  * @returns {Promise<object[]>}
  */
-async function searchTerms (query, domain, terms, keep) {
-	if (!terms.length) return []
+async function searchTerms(query, domain, terms, keep) {
+    if (!terms.length) return [];
 
-	const outcomes = await Promise.allSettled(terms.map(async term => {
-		const res  = await fetchWithRetry(query.fetch, buildSearchURL(domain, term))
-		const xml  = await res.text()
-		const rows = parseRSS(xml)
-		const kept = keep(rows)
-		log.info('Term result', { term, raw: rows.length, kept: kept.length })
-		return kept
-	}))
+    const outcomes = await Promise.allSettled(
+        terms.map(async term => {
+            const res = await fetchWithRetry(query.fetch, buildSearchURL(domain, term));
+            const xml = await res.text();
+            const rows = parseRSS(xml);
+            const kept = keep(rows);
+            log.info("Term result", { term, raw: rows.length, kept: kept.length });
+            return kept;
+        }),
+    );
 
-	const failures = outcomes.filter(o => o.status === 'rejected')
-	if (failures.length === outcomes.length) throw failures[0].reason
-	failures.forEach(f => log.warn('A search term failed, using the others', { error: f.reason?.message }))
+    const failures = outcomes.filter(o => o.status === "rejected");
+    if (failures.length === outcomes.length) throw failures[0].reason;
+    failures.forEach(f =>
+        log.warn("A search term failed, using the others", { error: f.reason?.message }),
+    );
 
-	// Merge, keeping the first copy of each info hash
-	const byHash = new Map()
-	for (const o of outcomes) {
-		if (o.status !== 'fulfilled') continue
-		for (const row of o.value) {
-			if (!byHash.has(row.hash)) byHash.set(row.hash, row)
-		}
-	}
-	return [...byHash.values()]
+    // Merge, keeping the first copy of each info hash
+    const byHash = new Map();
+    for (const o of outcomes) {
+        if (o.status !== "fulfilled") continue;
+        for (const row of o.value) {
+            if (!byHash.has(row.hash)) byHash.set(row.hash, row);
+        }
+    }
+    return [...byHash.values()];
 }
 
 /**
@@ -605,19 +638,19 @@ async function searchTerms (query, domain, terms, keep) {
  * @param {(rows: object[]) => object[]} keep
  * @returns {Promise<object[]>}
  */
-async function searchAll (query, options, keep) {
-	const domain = getDomain(options)
-	const { full, fallback } = buildTerms(query.titles)
+async function searchAll(query, options, keep) {
+    const domain = getDomain(options);
+    const { full, fallback } = buildTerms(query.titles);
 
-	let rows = await searchTerms(query, domain, full, keep)
-	if (!rows.length && fallback.length) {
-		log.info('Full titles found nothing, trying season-free titles', { fallback })
-		rows = await searchTerms(query, domain, fallback, keep)
-	}
+    let rows = await searchTerms(query, domain, full, keep);
+    if (!rows.length && fallback.length) {
+        log.info("Full titles found nothing, trying season-free titles", { fallback });
+        rows = await searchTerms(query, domain, fallback, keep);
+    }
 
-	const final = applyExclusions(rows, query.exclusions)
-	log.info('searchAll() done', { rows: final.length })
-	return final
+    const final = applyExclusions(rows, query.exclusions);
+    log.info("searchAll() done", { rows: final.length });
+    return final;
 }
 
 // ─── Extension Export ─────────────────────────────────────────────────────────
@@ -625,85 +658,113 @@ async function searchAll (query, options, keep) {
 // Hayase loads this directly from the bundled dist/mikan.js file.
 
 export default {
+    /**
+     * Health check — Hayase calls this to verify the extension is working.
+     * Must return true if OK, or throw a descriptive error if not.
+     * Uses Mikan's "latest uploads" feed.
+     */
+    async test(query) {
+        log.info("test() called");
+        const fetchFn = query?.fetch ?? fetch;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+        try {
+            const res = await fetchFn(`${DEFAULT_DOMAIN}/RSS/Classic`, {
+                signal: controller.signal,
+            });
+            if (!res.ok)
+                throw new Error(
+                    `Mikan returned HTTP ${res.status}. The site may be down or blocked in your region.`,
+                );
+            log.info("test() passed");
+            return true;
+        } catch (err) {
+            if (err.name === "AbortError")
+                throw new Error(
+                    `Mikan did not respond within ${TIMEOUT_MS / 1000}s. Check your network or whether the site is blocked.`,
+                );
+            if (err.message.startsWith("Mikan")) throw err;
+            throw new Error(`Could not reach Mikan: ${err.message}`);
+        } finally {
+            clearTimeout(timer);
+        }
+    },
 
-	/**
-	 * Health check — Hayase calls this to verify the extension is working.
-	 * Must return true if OK, or throw a descriptive error if not.
-	 * Uses Mikan's "latest uploads" feed.
-	 */
-	async test (query) {
-		log.info('test() called')
-		const fetchFn = query?.fetch ?? fetch
-		const controller = new AbortController()
-		const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
-		try {
-			const res = await fetchFn(`${DEFAULT_DOMAIN}/RSS/Classic`, { signal: controller.signal })
-			if (!res.ok) throw new Error(`Mikan returned HTTP ${res.status}. The site may be down or blocked in your region.`)
-			log.info('test() passed')
-			return true
-		} catch (err) {
-			if (err.name === 'AbortError') throw new Error(`Mikan did not respond within ${TIMEOUT_MS / 1000}s. Check your network or whether the site is blocked.`)
-			if (err.message.startsWith('Mikan')) throw err
-			throw new Error(`Could not reach Mikan: ${err.message}`)
-		} finally {
-			clearTimeout(timer)
-		}
-	},
+    /**
+     * Single episode search.
+     * Searches by title only, then keeps only releases of the requested episode
+     * (by season episode number or absolute episode number).
+     */
+    async single(query, options = {}) {
+        log.info("single() called", {
+            titles: query.titles,
+            episode: query.episode,
+            absolute: query.absoluteEpisodeNumber,
+            resolution: query.resolution,
+        });
+        if (!query.titles?.length) return [];
 
-	/**
-	 * Single episode search.
-	 * Searches by title only, then keeps only releases of the requested episode
-	 * (by season episode number or absolute episode number).
-	 */
-	async single (query, options = {}) {
-		log.info('single() called', { titles: query.titles, episode: query.episode, absolute: query.absoluteEpisodeNumber, resolution: query.resolution })
-		if (!query.titles?.length) return []
+        const season = wantedSeasonOf(query.titles);
+        const keep = rows => {
+            const kept = filterByResolution(rows, query.resolution || "");
+            return query.episode != null
+                ? filterByEpisode(
+                      kept,
+                      query.episode,
+                      query.absoluteEpisodeNumber,
+                      season,
+                  )
+                : kept.filter(
+                      r => !looksLikeBatch(r.title) && seasonMatch(r, season) !== "no",
+                  );
+        };
 
-		const season = wantedSeasonOf(query.titles)
-		const keep = rows => {
-			const kept = filterByResolution(rows, query.resolution || '')
-			return query.episode != null
-				? filterByEpisode(kept, query.episode, query.absoluteEpisodeNumber, season)
-				: kept.filter(r => !looksLikeBatch(r.title) && seasonMatch(r, season) !== 'no')
-		}
+        const rows = await searchAll(query, options, keep);
+        // "medium": the episode was checked against the title. Never "high" —
+        // that is only for ID-based sources. Without an episode, it's a plain keyword hit.
+        const accuracy = query.episode != null ? "medium" : "low";
+        const results = rows.map(row => toResult(row, accuracy, undefined));
+        log.info("single() done", { count: results.length });
+        return results;
+    },
 
-		const rows = await searchAll(query, options, keep)
-		// "medium": the episode was checked against the title. Never "high" —
-		// that is only for ID-based sources. Without an episode, it's a plain keyword hit.
-		const accuracy = query.episode != null ? 'medium' : 'low'
-		const results = rows.map(row => toResult(row, accuracy, undefined))
-		log.info('single() done', { count: results.length })
-		return results
-	},
+    /**
+     * Batch search — season packs only, never single episodes.
+     */
+    async batch(query, options = {}) {
+        log.info("batch() called", {
+            titles: query.titles,
+            episodeCount: query.episodeCount,
+        });
+        if (!query.titles?.length) return [];
 
-	/**
-	 * Batch search — season packs only, never single episodes.
-	 */
-	async batch (query, options = {}) {
-		log.info('batch() called', { titles: query.titles, episodeCount: query.episodeCount })
-		if (!query.titles?.length) return []
+        const season = wantedSeasonOf(query.titles);
+        const keep = rows =>
+            filterBatchesBySeason(
+                filterByResolution(rows, query.resolution || ""),
+                season,
+            ).filter(r => looksLikeBatch(r.title));
 
-		const season = wantedSeasonOf(query.titles)
-		const keep = rows => filterBatchesBySeason(filterByResolution(rows, query.resolution || ''), season)
-			.filter(r => looksLikeBatch(r.title))
+        const rows = await searchAll(query, options, keep);
+        const results = rows.map(row => toResult(row, "low", "batch"));
+        log.info("batch() done", { count: results.length });
+        return results;
+    },
 
-		const rows = await searchAll(query, options, keep)
-		const results = rows.map(row => toResult(row, 'low', 'batch'))
-		log.info('batch() done', { count: results.length })
-		return results
-	},
+    /**
+     * Movie search — same title search, no episode or batch logic.
+     */
+    async movie(query, options = {}) {
+        log.info("movie() called", {
+            titles: query.titles,
+            resolution: query.resolution,
+        });
+        if (!query.titles?.length) return [];
 
-	/**
-	 * Movie search — same title search, no episode or batch logic.
-	 */
-	async movie (query, options = {}) {
-		log.info('movie() called', { titles: query.titles, resolution: query.resolution })
-		if (!query.titles?.length) return []
-
-		const keep = rows => filterByResolution(rows, query.resolution || '')
-		const rows = await searchAll(query, options, keep)
-		const results = rows.map(row => toResult(row, 'low', undefined))
-		log.info('movie() done', { count: results.length })
-		return results
-	},
-}
+        const keep = rows => filterByResolution(rows, query.resolution || "");
+        const rows = await searchAll(query, options, keep);
+        const results = rows.map(row => toResult(row, "low", undefined));
+        log.info("movie() done", { count: results.length });
+        return results;
+    },
+};
