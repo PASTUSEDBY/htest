@@ -1,0 +1,9 @@
+{
+    "bracketSpacing": true,
+    "arrowParens": "avoid",
+    "printWidth": 90,
+    "endOfLine": "lf",
+    "semi": true,
+    "tabWidth": 4,
+    "useTabs": false
+}
