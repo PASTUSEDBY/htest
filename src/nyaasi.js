@@ -27,7 +27,7 @@
 // ─── Debug ────────────────────────────────────────────────────────────────────
 // Set to true to enable detailed logging in Hayase's DevTools console (Ctrl+Shift+I)
 // Set back to false before publishing
-const DEBUG_MODE = true
+const DEBUG_MODE = false
 
 const log = {
 	_fmt (level, msg, data) {
@@ -45,7 +45,7 @@ const log = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Default values — can be overridden via Hayase extension options
-const DEFAULT_DOMAIN   = 'https://nyaa.si'
+const DEFAULT_DOMAIN   = 'https://nyaa.net'
 const DEFAULT_CATEGORY = '1_2'  // Anime - English translated
 const DEFAULT_FILTER   = '0'    // No filter (0 = all, 1 = no remakes, 2 = trusted only)
 const DEFAULT_KEYWORD  = ''     // No keyword suffix by default (set to "Dubbed", "Arabic", etc. via options)
@@ -462,10 +462,9 @@ export default {
 	 * Health check — Hayase calls this to verify the extension is working.
 	 * Must return true if OK, or throw a descriptive error if not.
 	 */
-	async test (...args) {
-		let query = args[0];
-		log.info('test() called', args)
-		const fetchFn = query?.fetch ?? fetch
+	async test () {
+		log.info('test() called')
+		const fetchFn = fetch
 		const controller = new AbortController()
 		const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
 		try {

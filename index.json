@@ -11,15 +11,15 @@
     "ratio": 0,
     "media": "sub",
     "languages": ["US", "JP"],
-    "url": "aHR0cHM6Ly9ueWFhLnNp",
-    "icon": "https://nyaa.si/static/favicon.png",
+    "url": "aHR0cHM6Ly9ueWFhLm5ldA==",
+    "icon": "https://nyaa.net/static/favicon.png",
     "update": "https://raw.githubusercontent.com/PASTUSEDBY/htest/refs/heads/main/index.json",
     "code": "https://raw.githubusercontent.com/PASTUSEDBY/htest/refs/heads/main/dist/nyaasi.js",
     "options": {
       "domain": {
         "type": "string",
         "description": "Nyaa base URL. Change to a mirror (e.g. https://nyaa.land) if nyaa.si is blocked.",
-        "default": "https://nyaa.si"
+        "default": "https://nyaa.net"
       },
       "filter": {
         "type": "string",
