@@ -15,7 +15,7 @@
 Settings > Extensions > Repositories > paste > Import Extensions:
 
 ```
-https://raw.githubusercontent.com/anh9000/anitorrent/main/hayase/index.json
+https://raw.githubusercontent.com/PASTUSEDBY/htest/animain/hayase/index.json
 ```
 
 That's it. One-time action. Hayase auto-polls the manifest on every launch, so any future release flows in automatically without re-importing.

@@ -962,7 +962,7 @@ function pickItems(xml) {
 
 // src/nyaa.js
 var SOURCE_DEFAULT = "medium";
-var NYAA_BASE = "https://nyaa.si";
+var NYAA_BASE = "https://nyaa.net";
 var ANIME_CATEGORY = "1_2";
 var MOVIE_CATEGORY = "1_0";
 var RETRY_DELAYS = [1200, 3e3, 6e3];

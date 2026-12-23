@@ -6,7 +6,7 @@ import {
 
 const SOURCE_DEFAULT = 'medium'
 
-const NYAA_BASE = 'https://nyaa.si'
+const NYAA_BASE = 'https://nyaa.net'
 const ANIME_CATEGORY = '1_2'
 const MOVIE_CATEGORY = '1_0'
 
